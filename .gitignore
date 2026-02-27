@@ -1,0 +1,9 @@
+# Environment files
+.env
+*.env
+!.env.example
+!.env.*.example
+
+# Node/Nest artifacts (будут актуальны, когда добавим package.json)
+node_modules/
+dist/
