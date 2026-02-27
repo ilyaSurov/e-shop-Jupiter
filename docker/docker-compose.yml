@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  # Backend микросервисы и фронтенд‑приложения будут описаны на следующих этапах
+  # в рамках задач из раздела "Docker и инфраструктура" в TODO.md.
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jupiter
+      POSTGRES_PASSWORD: jupiter
+      POSTGRES_DB: jupiter
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+volumes:
+  db_data:
