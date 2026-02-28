@@ -2,9 +2,9 @@
 
 ## Текущий этап
 
-- Стадия: **Первый атомарный блок микросервисов (skeletons + общая схема БД)**  
-- Последний модуль: базовые skeletons для `user-service`, `catalog-service`, `order-service`; общая Prisma-схема в `migrations/` и в каждом сервисе; общие DTO в `libs/dto/`.  
-- Следующий шаг: **реализация аутентификации в `user-service`**: register / login / refresh / profile.
+- Стадия: **Аутентификация в user-service реализована**  
+- Последний модуль: `AuthService` (register, login, refresh, getProfile), `AuthController`, JWT (access + refresh), `JwtAuthGuard`, валидация DTO (class-validator), bcrypt. Документация: `AUTH_FLOW.md`, `API_DOCS.md` обновлены.  
+- Следующий шаг: **реализация защиты маршрутов (role === user/admin)** — role-based guards и permissions в user-service.
 
 ## Статус модулей
 
@@ -23,10 +23,8 @@
 
 ## Последние изменения (Cursor)
 
-- Завершён первый атомарный блок: skeletons для `user-service`, `catalog-service`, `order-service` (AppModule, PrismaModule, AuthModule/CatalogModule/OrderModule, контроллеры и сервисы-заглушки).
-- Добавлена общая схема Prisma в `migrations/schema.prisma` и в `backend/*/prisma/schema.prisma` (User, Product, Category, Brand, Order, OrderItem).
-- Созданы общие DTO в `libs/dto/` (UserDTO, UserCreateDTO, UserLoginDTO, TokensDTO, ProductDTO, CategoryDTO, BrandDTO, OrderDTO, OrderItemDTO).
-- Обновлены `docs/SYSTEM_ARCHITECTURE.md`, `docs/API_DOCS.md`, `workflow_state.md`, `TODO.md`.
+- Реализована аутентификация в `user-service`: register (201, UserDTO), login (TokensDTO), refresh (новая пара токенов), profile (GET с JwtAuthGuard). Используются bcrypt, JwtService (access/refresh), Passport JWT strategy, class-validator для DTO.
+- Обновлены `docs/AUTH_FLOW.md` (реальные примеры JSON для register/login/refresh/profile), `docs/API_DOCS.md` (auth endpoints и коды 200/201/400/401/409).
 
 ## Формат работы Cursor
 

@@ -14,7 +14,8 @@ Cursor сам дополняет/редактирует этот список.
 
 - [x] Создать базовые skeletons для микросервисов (`user-service`, `catalog-service`, `order-service`).
 
-- [ ] **feat(auth):** реализовать register / login / refresh / profile в `user-service`.
+- [x] **feat(auth):** реализовать register / login / refresh / profile в `user-service`.
+- [ ] **feat(auth):** добавить role-based guards и permissions в user-service.
 - [ ] Создать микросервис `user‑service` (Nest).
 - [ ] Настроить PostgreSQL + Prisma.
 - [ ] Реализовать JWT + refresh‑токены.

@@ -4,33 +4,46 @@
 
 ### 1. Регистрация пользователя (Register)
 
-1. Гость заполняет форму регистрации (email, пароль, ФИО/телефон и др. поля по ТЗ).
-2. Фронтенд отправляет запрос в `user-service`, например:
+1. Гость заполняет форму регистрации (email, пароль).
+2. Фронтенд отправляет запрос в `user-service`:
 
-   - `POST /api/users/register`
+   - **`POST /api/auth/register`**
    - Тело запроса (пример):
 
    ```json
    {
      "email": "user@example.com",
-     "password": "StrongPassword123",
-     "name": "Иван Иванов"
+     "password": "StrongPassword123"
    }
    ```
 
+   Опционально: `"role": "user"` (по умолчанию `user`; значение `admin` допустимо только при наличии отдельной логики выдачи ролей).
+
 3. `user-service`:
-   - валидирует данные,
-   - хеширует пароль,
-   - создаёт пользователя в PostgreSQL (через Prisma),
+   - валидирует email и пароль (пароль не менее 6 символов),
+   - хеширует пароль (bcrypt),
+   - создаёт пользователя в PostgreSQL (Prisma),
    - по умолчанию назначает роль `user`.
-4. В ответе может возвращаться краткая информация о пользователе (без пароля).
+4. Ответ **201 Created** — краткая информация о пользователе (без пароля):
+
+   ```json
+   {
+     "id": "clxx1234567890abcdef",
+     "email": "user@example.com",
+     "role": "user",
+     "createdAt": "2025-02-28T12:00:00.000Z"
+   }
+   ```
+
+   При дубликате email — **409 Conflict**.
+   При ошибках валидации — **400** / **422**.
 
 ### 2. Логин (Login) и выдача JWT
 
 1. Пользователь вводит email и пароль на форме входа.
 2. Фронтенд отправляет запрос:
 
-   - `POST /api/users/login`
+   - **`POST /api/auth/login`**
    - Тело запроса:
 
    ```json
@@ -41,51 +54,84 @@
    ```
 
 3. `user-service`:
-   - проверяет наличие пользователя,
-   - сравнивает пароль с хешем,
-   - при успехе формирует:
-     - **access‑token** (короткий срок жизни),
-     - **refresh‑token** (долгий срок жизни, с возможностью отзыва/TTL).
-   - в payload access‑токена указывает, в том числе:
+   - ищет пользователя по `email`,
+   - сравнивает пароль с хешем (bcrypt),
+   - при успехе формирует пару:
+     - **access‑token** (срок из `JWT_EXPIRES_IN`, например 15m),
+     - **refresh‑token** (срок из `JWT_REFRESH_EXPIRES_IN`, например 7d).
+   - В payload access‑токена (и refresh): `sub` (user id), `email`, `role`.
 
-     ```json
-     {
-       "sub": "<user_id>",
-       "email": "user@example.com",
-       "role": "user"
-     }
-     ```
+4. Ответ **200 OK** — объект с токенами:
 
-4. Токены возвращаются фронтенду:
-   - access‑токен — используется в заголовке `Authorization: Bearer ...`,
-   - refresh‑токен — может храниться в `httpOnly` cookie или в защищённом хранилище.
+   ```json
+   {
+     "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+     "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+   }
+   ```
 
-Конкретная стратегия хранения (cookie/localStorage) выбирается с учётом SSR Nuxt и требований безопасности и будет уточнена при реализации.
+   При неверном email/пароле — **401 Unauthorized**.
+
+5. Токены:
+   - **access** — передаётся в заголовке `Authorization: Bearer <access>`,
+   - **refresh** — хранится на клиенте (httpOnly cookie или защищённое хранилище) и используется только для `POST /api/auth/refresh`.
 
 ### 3. Обновление токена (Refresh)
 
-1. При истечении срока действия access‑токена фронтенд:
-   - перехватывает 401/403 от backend,
-   - выполняет запрос, например:
+1. При истечении access‑токена фронтенд перехватывает 401 и вызывает:
 
-   - `POST /api/users/refresh`
-   - Тело (или cookie) содержит refresh‑токен.
+   - **`POST /api/auth/refresh`**
+   - Тело запроса:
+
+   ```json
+   {
+     "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+   }
+   ```
 
 2. `user-service`:
-   - валидирует refresh‑токен (подпись + не в blacklist + не истёк),
-   - при успехе генерирует новую пару:
-     - access‑токен,
-     - refresh‑токен (может быть ротация).
-   - может добавить старый refresh‑токен в blacklist (Redis) или пометить как неактивный.
+   - проверяет подпись и срок действия refresh‑токена (TTL; blacklist — на следующих этапах),
+   - при успехе генерирует новую пару access + refresh и возвращает её.
 
-3. Фронтенд обновляет сохранённые токены и повторяет исходный запрос (если нужно).
+3. Ответ **200 OK**:
 
-### 4. Logout и отзыв токенов
+   ```json
+   {
+     "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+     "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+   }
+   ```
+
+   При отсутствии/невалидном/истёкшем refresh‑токене — **401 Unauthorized**.
+
+4. Фронтенд сохраняет новую пару и при необходимости повторяет исходный запрос.
+
+### 4. Профиль (Profile)
+
+Запрос с access‑токеном:
+
+- **`GET /api/auth/profile`**
+- Заголовок: `Authorization: Bearer <access_token>`
+
+Ответ **200 OK** — данные пользователя без пароля:
+
+```json
+{
+  "id": "clxx1234567890abcdef",
+  "email": "user@example.com",
+  "role": "user",
+  "createdAt": "2025-02-28T12:00:00.000Z"
+}
+```
+
+Без токена или с невалидным/истёкшим токеном — **401 Unauthorized**.
+
+### 5. Logout и отзыв токенов
 
 1. Пользователь нажимает "Выход".
 2. Фронтенд вызывает:
 
-   - `POST /api/users/logout`
+   - `POST /api/auth/logout` (к реализации на следующем этапе)
    - Передаёт refresh‑токен (в теле или cookie).
 
 3. `user-service`:
@@ -97,7 +143,7 @@
    - удаляет access‑токен и refresh‑токен из localStorage/cookie,
    - очищает локальные данные пользователя (профиль, заказы, и т.п.).
 
-### 5. Роли и защита маршрутов
+### 6. Роли и защита маршрутов
 
 - В JWT хранится claim `role` со значением `"user"` или `"admin"`.
 - Backend‑эндпоинты:
@@ -107,4 +153,4 @@
   - защиты маршрутов,
   - условного отображения UI (например, скрывать админ‑меню для обычных пользователей).
 
-Подробная реализация middleware, guard'ов и хранения токенов будет зафиксирована после реализации `user-service`.
+Реализация: `user-service` — AuthService (register, login, refresh, getProfile), AuthController, JwtStrategy, JwtAuthGuard. Следующий этап — role-based guards и permissions.

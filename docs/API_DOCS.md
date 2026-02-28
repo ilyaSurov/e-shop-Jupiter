@@ -77,14 +77,24 @@
 
 ### 7. Базовые paths (загрузка)
 
-Ниже перечислены ключевые эндпоинты для первого этапа. Детальные контракты (request/response) будут уточняться при реализации.
+Ниже перечислены ключевые эндпоинты. Детальные контракты — в `AUTH_FLOW.md` и в описании ниже.
 
 | Метод | Путь | Сервис | Описание |
 |-------|------|--------|----------|
-| POST | `/api/auth/register` | user-service | Регистрация пользователя (email, password). |
-| POST | `/api/auth/login` | user-service | Вход (email, password). Ответ: access + refresh токены. |
-| POST | `/api/auth/refresh` | user-service | Обновление пары токенов по refresh-токену. |
-| GET | `/api/products` | catalog-service | Список товаров (пагинация, фильтры — позже). |
-| POST | `/api/orders` | order-service | Создание заказа (позиции, сумма). |
+| POST | `/api/auth/register` | user-service | Регистрация (email, password). |
+| POST | `/api/auth/login` | user-service | Вход, ответ: access + refresh. |
+| POST | `/api/auth/refresh` | user-service | Новая пара токенов по refresh. |
+| GET | `/api/auth/profile` | user-service | Профиль (JWT обязателен). |
+| GET | `/api/products` | catalog-service | Список товаров. |
+| POST | `/api/orders` | order-service | Создание заказа. |
 
-По мере появления конкретных эндпоинтов (user, catalog, orders, payments) этот документ будет дополнен разделами с описанием сущностей и контрактов.
+### 8. Auth endpoints (user-service) — коды ответов
+
+| Метод | Путь | 200 | 201 | 400 | 401 | 409 |
+|-------|------|-----|-----|-----|-----|-----|
+| POST | `/api/auth/register` | — | Created, UserDTO | Валидация | — | Дубль email |
+| POST | `/api/auth/login` | TokensDTO | — | Валидация | Неверный email/пароль | — |
+| POST | `/api/auth/refresh` | TokensDTO | — | Валидация | Невалидный/истёкший refresh | — |
+| GET | `/api/auth/profile` | UserDTO | — | — | Нет/невалидный JWT | — |
+
+По мере появления конкретных эндпоинтов (catalog, orders, payments) этот документ будет дополнен разделами с описанием сущностей и контрактов.
