@@ -12,8 +12,9 @@ Cursor сам дополняет/редактирует этот список.
 
 ## 2. Backend: user‑service (аутентификация)
 
-- [ ] Создать базовые skeletons для микросервисов (`user-service`, `catalog-service`, `order-service`).
+- [x] Создать базовые skeletons для микросервисов (`user-service`, `catalog-service`, `order-service`).
 
+- [ ] **feat(auth):** реализовать register / login / refresh / profile в `user-service`.
 - [ ] Создать микросервис `user‑service` (Nest).
 - [ ] Настроить PostgreSQL + Prisma.
 - [ ] Реализовать JWT + refresh‑токены.

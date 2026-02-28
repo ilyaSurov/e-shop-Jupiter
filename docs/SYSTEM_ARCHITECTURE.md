@@ -31,4 +31,12 @@
 - **RabbitMQ** — брокер сообщений для событий: создание заказа, оплата, модерация форм и др.
 - **Docker Compose** — локальное окружение разработчика, описано в `docker/docker-compose.yml`.
 
-На текущем этапе описана только базовая структура; по мере реализации сервисов и API этот документ будет дополняться деталями взаимодействий (диаграммы, схемы потоков данных и событий).
+### 4. Микросервисы (текущее состояние)
+
+- **user-service** (порт 3001): аутентификация и пользователи. Модули: `AppModule`, `PrismaModule`, `AuthModule`. Эндпоинты: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, профиль (заглушки). Общая схема Prisma (User и др.) в `prisma/schema.prisma`.
+- **catalog-service** (порт 3002): каталог товаров, категории, бренды. Модули: `AppModule`, `PrismaModule`, `CatalogModule` (`ProductService`, `ProductController`). DTO-заглушки: `Product`, `Category`, `Brand`. API товаров — в разработке.
+- **order-service** (порт 3003): заказы и позиции заказа. Модули: `AppModule`, `PrismaModule`, `OrderModule` (`OrderService`, `OrderController`). DTO-заглушки: `Order`, `OrderItem`. API заказов — в разработке.
+
+Общая схема БД (User, Product, Category, Brand, Order, OrderItem) описана в `migrations/schema.prisma` и продублирована в `backend/*/prisma/schema.prisma` для консистентности. Общие DTO — в `libs/dto/`.
+
+По мере реализации сервисов и API этот документ будет дополняться деталями взаимодействий (диаграммы, схемы потоков данных и событий).

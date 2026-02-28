@@ -2,9 +2,9 @@
 
 ## Текущий этап
 
-- Стадия: **Планирование и настройка структуры**  
-- Последний модуль: базовые файлы документации (`docs/*`) и черновой корневой `README.md`  
-- Следующий шаг: создать базовые skeletons для микросервисов (`user-service`, `catalog-service`, `order-service`).
+- Стадия: **Первый атомарный блок микросервисов (skeletons + общая схема БД)**  
+- Последний модуль: базовые skeletons для `user-service`, `catalog-service`, `order-service`; общая Prisma-схема в `migrations/` и в каждом сервисе; общие DTO в `libs/dto/`.  
+- Следующий шаг: **реализация аутентификации в `user-service`**: register / login / refresh / profile.
 
 ## Статус модулей
 
@@ -23,9 +23,10 @@
 
 ## Последние изменения (Cursor)
 
-- Начальный структурный запуск проекта.
-- Созданы `PROJECT_PLAN.md`, `project_config.md`, `workflow_state.md`, `TODO.md`.
-- Подготовлена базовая git‑история.
+- Завершён первый атомарный блок: skeletons для `user-service`, `catalog-service`, `order-service` (AppModule, PrismaModule, AuthModule/CatalogModule/OrderModule, контроллеры и сервисы-заглушки).
+- Добавлена общая схема Prisma в `migrations/schema.prisma` и в `backend/*/prisma/schema.prisma` (User, Product, Category, Brand, Order, OrderItem).
+- Созданы общие DTO в `libs/dto/` (UserDTO, UserCreateDTO, UserLoginDTO, TokensDTO, ProductDTO, CategoryDTO, BrandDTO, OrderDTO, OrderItemDTO).
+- Обновлены `docs/SYSTEM_ARCHITECTURE.md`, `docs/API_DOCS.md`, `workflow_state.md`, `TODO.md`.
 
 ## Формат работы Cursor
 
