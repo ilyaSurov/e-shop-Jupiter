@@ -85,6 +85,9 @@
 | POST | `/api/auth/login` | user-service | Вход, ответ: access + refresh. |
 | POST | `/api/auth/refresh` | user-service | Новая пара токенов по refresh. |
 | GET | `/api/auth/profile` | user-service | Профиль (JWT обязателен). |
+| GET | `/api/users/me` | user-service | Текущий профиль (JWT). |
+| GET | `/api/users` | user-service | Список пользователей (только admin). |
+| PATCH | `/api/users/:id` | user-service | Обновить роль (только admin). |
 | GET | `/api/products` | catalog-service | Список товаров. |
 | POST | `/api/orders` | order-service | Создание заказа. |
 
@@ -96,5 +99,13 @@
 | POST | `/api/auth/login` | TokensDTO | — | Валидация | Неверный email/пароль | — |
 | POST | `/api/auth/refresh` | TokensDTO | — | Валидация | Невалидный/истёкший refresh | — |
 | GET | `/api/auth/profile` | UserDTO | — | — | Нет/невалидный JWT | — |
+
+### 9. Users endpoints (RBAC) — коды ответов
+
+| Метод | Путь | 200 | 401 | 403 | 404 |
+|-------|------|-----|-----|-----|-----|
+| GET | `/api/users/me` | UserDTO | Нет/невалидный JWT | — | — |
+| GET | `/api/users` | UserDTO[] | Нет/невалидный JWT | Не admin | — |
+| PATCH | `/api/users/:id` | UserDTO | Нет/невалидный JWT | Не admin | Пользователь не найден |
 
 По мере появления конкретных эндпоинтов (catalog, orders, payments) этот документ будет дополнен разделами с описанием сущностей и контрактов.

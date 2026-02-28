@@ -2,9 +2,9 @@
 
 ## Текущий этап
 
-- Стадия: **Аутентификация в user-service реализована**  
-- Последний модуль: `AuthService` (register, login, refresh, getProfile), `AuthController`, JWT (access + refresh), `JwtAuthGuard`, валидация DTO (class-validator), bcrypt. Документация: `AUTH_FLOW.md`, `API_DOCS.md` обновлены.  
-- Следующий шаг: **реализация защиты маршрутов (role === user/admin)** — role-based guards и permissions в user-service.
+- Стадия: **RBAC в user-service реализован**  
+- Последний модуль: `RolesGuard`, декоратор `@Roles`, `UserController` (GET /api/users/me, GET /api/users, PATCH /api/users/:id), защита эндпоинтов через JwtAuthGuard + RolesGuard. Документация: RBAC-схемы и примеры в `AUTH_FLOW.md`, `API_DOCS.md`.  
+- Следующий шаг: по плану из TODO.md (например, catalog-service или следующие задачи backend).
 
 ## Статус модулей
 
@@ -23,8 +23,8 @@
 
 ## Последние изменения (Cursor)
 
-- Реализована аутентификация в `user-service`: register (201, UserDTO), login (TokensDTO), refresh (новая пара токенов), profile (GET с JwtAuthGuard). Используются bcrypt, JwtService (access/refresh), Passport JWT strategy, class-validator для DTO.
-- Обновлены `docs/AUTH_FLOW.md` (реальные примеры JSON для register/login/refresh/profile), `docs/API_DOCS.md` (auth endpoints и коды 200/201/400/401/409).
+- Реализован RBAC в `user-service`: RolesGuard, декоратор @Roles('user' | 'admin'), UserController — GET /api/users/me (любой авторизованный), GET /api/users и PATCH /api/users/:id (только admin). JwtStrategy передаёт role в request.user.
+- Обновлены `docs/AUTH_FLOW.md` (раздел RBAC, таблица доступа, примеры с ролями), `docs/API_DOCS.md` (paths и коды для /api/users).
 
 ## Формат работы Cursor
 

@@ -146,11 +146,34 @@
 ### 6. Роли и защита маршрутов
 
 - В JWT хранится claim `role` со значением `"user"` или `"admin"`.
-- Backend‑эндпоинты:
-  - пользовательские (`user`) — доступны аутентифицированным пользователям,
-  - административные (`admin`) — только для `role = admin`.
-- Nuxt‑фронтенд и админка используют эту информацию для:
-  - защиты маршрутов,
-  - условного отображения UI (например, скрывать админ‑меню для обычных пользователей).
+- Backend использует **RolesGuard** и декоратор **@Roles('admin')**: маршруты с этой комбинацией доступны только при `role === 'admin'`.
+- Nuxt‑фронтенд и админка используют роль из JWT для защиты маршрутов и условного отображения UI.
 
-Реализация: `user-service` — AuthService (register, login, refresh, getProfile), AuthController, JwtStrategy, JwtAuthGuard. Следующий этап — role-based guards и permissions.
+### 7. RBAC — эндпоинты /api/users
+
+Схема доступа:
+
+| Метод | Путь | Кто может | Описание |
+|-------|------|-----------|----------|
+| GET | `/api/users/me` | любой аутентифицированный (user или admin) | Текущий профиль (аналог GET /api/auth/profile). |
+| GET | `/api/users` | только **admin** | Список всех пользователей (id, email, role, createdAt). |
+| PATCH | `/api/users/:id` | только **admin** | Обновить роль пользователя. |
+
+Примеры с ролями:
+
+- **Запрос текущего профиля (user или admin):**
+  - `GET /api/users/me`
+  - Заголовок: `Authorization: Bearer <access_token>`
+  - Ответ **200**: `{ "id", "email", "role", "createdAt" }`. Без токена — **401**.
+
+- **Список пользователей (только admin):**
+  - `GET /api/users`
+  - Заголовок: `Authorization: Bearer <access_token>` (роль в токене = admin).
+  - Ответ **200**: массив `UserDTO`. При role !== admin — **403 Forbidden**.
+
+- **Обновление роли (только admin):**
+  - `PATCH /api/users/:id`
+  - Тело: `{ "role": "admin" }` или `{ "role": "user" }`.
+  - Ответ **200**: обновлённый `UserDTO`. При отсутствии пользователя — **404**. При role !== admin — **403**.
+
+Реализация: `user-service` — JwtAuthGuard, RolesGuard, декоратор @Roles, UserController (me, list, PATCH). JwtStrategy передаёт в `request.user` payload с полем `role`.
