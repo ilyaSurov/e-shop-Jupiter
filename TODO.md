@@ -13,9 +13,8 @@ Cursor сам дополняет/редактирует этот список.
 ## 2. Backend: user‑service (аутентификация)
 
 - [x] Создать базовые skeletons для микросервисов (`user-service`, `catalog-service`, `order-service`).
-
 - [x] **feat(auth):** реализовать register / login / refresh / profile в `user-service`.
-- [x] **feat(auth):** добавить role-based guards и permissions в user-service.
+- [x] **feat(auth):** добавить role-based guards и permissions в user-service (JwtAuthGuard, RolesGuard, @Roles, UserController: /users/me, /users, PATCH /users/:id).
 - [ ] Создать микросервис `user‑service` (Nest).
 - [ ] Настроить PostgreSQL + Prisma.
 - [ ] Реализовать JWT + refresh‑токены.
@@ -25,7 +24,8 @@ Cursor сам дополняет/редактирует этот список.
 ## 3. Backend: catalog‑service (каталог)
 
 - [ ] Создать `catalog‑service`.
-- [ ] Схема товаров: базовые поля + динамические характеристики.
+- [ ] **feat(catalog):** реализовать CRUD продуктов и категорий в catalog-service (NestJS + Prisma).
+- [ ] Схема товаров: базовые поля + динамические характеристики (characteristics JSON).
 - [ ] API: CRUD товаров, категорий, брендов.
 - [ ] Фильтры по цене, категориям, брендам, характеристикам.
 - [ ] Настройка Redis для кэширования товаров/категорий.

@@ -34,7 +34,7 @@
 ### 4. Микросервисы (текущее состояние)
 
 - **user-service** (порт 3001): аутентификация и пользователи. Модули: `AppModule`, `PrismaModule`, `AuthModule`. Эндпоинты: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, профиль (заглушки). Общая схема Prisma (User и др.) в `prisma/schema.prisma`.
-- **catalog-service** (порт 3002): каталог товаров, категории, бренды. Модули: `AppModule`, `PrismaModule`, `CatalogModule` (`ProductService`, `ProductController`). DTO-заглушки: `Product`, `Category`, `Brand`. API товаров — в разработке.
+- **catalog-service** (порт 3002): каталог товаров, категории, бренды. Модули: `AppModule`, `PrismaModule`, `CatalogModule` (`ProductService`, `ProductController`, `CategoryService`, `CategoryController`). API: CRUD продуктов (GET/POST/PATCH/DELETE `/api/products`, фильтры по price, category, brand, inStock), CRUD категорий (GET/POST/PATCH/DELETE `/api/categories`). Зависимость от user-service: через JWT/RBAC для защищённых операций (админка) — при необходимости проверка токена и роли admin.
 - **order-service** (порт 3003): заказы и позиции заказа. Модули: `AppModule`, `PrismaModule`, `OrderModule` (`OrderService`, `OrderController`). DTO-заглушки: `Order`, `OrderItem`. API заказов — в разработке.
 
 Общая схема БД (User, Product, Category, Brand, Order, OrderItem) описана в `migrations/schema.prisma` и продублирована в `backend/*/prisma/schema.prisma` для консистентности. Общие DTO — в `libs/dto/`.

@@ -19,9 +19,16 @@ model User {
 }
 
 model Category {
-  id   String @id @default(cuid())
-  name String
-  slug String @unique
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  parentId    String?
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children   Category[]  @relation("CategoryTree")
+  products   Product[]
 }
 
 model Brand {
@@ -30,17 +37,19 @@ model Brand {
 }
 
 model Product {
-  id          String   @id @default(cuid())
-  name        String
-  price       Decimal  @db.Decimal(12, 2)
-  inStock     Int      @default(0)
-  description String?
-  mainImage   String?
-  categoryId  String
-  sku         String?  @unique
-  brand       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             String    @id @default(cuid())
+  name           String
+  price          Decimal   @db.Decimal(12, 2)
+  inStock        Int       @default(0)
+  description    String?
+  mainImage      String?
+  categoryId     String
+  sku            String?   @unique
+  brand          String?
+  characteristics Json?    // { weight: 10.5, color: 'red', length: 60, ... }
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  category       Category  @relation(fields: [categoryId], references: [id])
 }
 
 model Order {

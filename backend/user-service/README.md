@@ -2,6 +2,15 @@
 
 Сервис аутентификации и пользователей (NestJS + Prisma + PostgreSQL).
 
+## Зависимости
+
+- **NestJS** 10
+- **Prisma** 5 (ORM, PostgreSQL)
+- **bcrypt** — хеширование паролей
+- **class-validator** / **class-transformer** — валидация DTO
+- **@nestjs/jwt**, **@nestjs/passport**, **passport-jwt** — JWT-аутентификация
+- **dotenv-cli** — загрузка `.env` при запуске миграций (удобно на Windows)
+
 ## Перед первым запуском
 
 1. **Запустите PostgreSQL** (из корня репозитория):
@@ -16,14 +25,28 @@
    ```
    Для локального запуска в `.env` должен быть `DATABASE_URL=postgresql://jupiter:jupiter@localhost:5432/jupiter?schema=public`.
 
-3. **Миграции** (из `backend/user-service`):
+3. **Установка и миграции** (из `backend/user-service`):
    ```powershell
    npm install
    npm run prisma:migrate
    ```
-   Скрипт `prisma:migrate` загружает переменные из `.env` через `dotenv-cli`, чтобы миграции работали стабильно на Windows.
+   Скрипт `prisma:migrate` использует `dotenv-cli` для загрузки переменных из `.env` (`dotenv -e .env -- prisma migrate dev`), чтобы миграции работали стабильно на Windows.
 
 4. **Запуск**:
    ```powershell
    npm run start:dev
    ```
+
+## Эндпоинты
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| POST | `/api/auth/register` | Регистрация (email, password). Ответ: UserDTO. |
+| POST | `/api/auth/login` | Вход. Ответ: access + refresh токены (TokensDTO). |
+| POST | `/api/auth/refresh` | Обновление пары токенов по refresh. |
+| GET | `/api/auth/profile` | Профиль текущего пользователя (JWT обязателен). |
+| GET | `/api/users/me` | Текущий пользователь (JWT). |
+| GET | `/api/users` | Список пользователей (только admin). |
+| PATCH | `/api/users/:id` | Обновление пользователя, в т.ч. роль (только admin). |
+
+Детальные контракты запросов/ответов и коды ошибок — в `docs/API_DOCS.md` и `docs/AUTH_FLOW.md`.

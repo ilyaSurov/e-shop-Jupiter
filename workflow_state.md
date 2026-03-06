@@ -2,15 +2,23 @@
 
 ## Текущий этап
 
-- Стадия: **RBAC в user-service реализован**  
-- Последний модуль: `RolesGuard`, декоратор `@Roles`, `UserController` (GET /api/users/me, GET /api/users, PATCH /api/users/:id), защита эндпоинтов через JwtAuthGuard + RolesGuard. Документация: RBAC-схемы и примеры в `AUTH_FLOW.md`, `API_DOCS.md`.  
-- Следующий шаг: по плану из TODO.md (например, catalog-service или следующие задачи backend).
+- Стадия: **Реализация аутентификации в user-service завершена.**  
+- Донастроены: README user-service (зависимости, инструкции, список эндпоинтов), детальные контракты в `docs/API_DOCS.md` (register, login, refresh, profile, users/me, users, PATCH users/:id), коды 200, 201, 401, 403, 409 и примеры JSON.
+- Следующий этап: **Начало реализации catalog-service: CRUD продуктов и категорий.**
+
+## В работе
+
+- **catalog-service:** CRUD продуктов и категорий (Product: id, name, price, inStock, description, mainImage, categoryId, sku, brand, characteristics; Category: id, name, slug, parentId, description). Эндпоинты: GET/POST/PATCH/DELETE products, GET/POST/PATCH/DELETE categories, фильтры по price, category, brand, inStock.
+
+## Следующий этап (после catalog-service)
+
+- Реализация корзины и сессий (гость → localStorage → синхронизация с БД).
 
 ## Статус модулей
 
-- [ ] Планирование и архитектура
-- [ ] Backend: user‑service
-- [ ] Backend: catalog‑service
+- [x] Планирование и архитектура
+- [x] Backend: user‑service (auth + RBAC)
+- [ ] Backend: catalog‑service (CRUD products/categories — в работе)
 - [ ] Backend: order‑service
 - [ ] Backend: payment‑stub
 - [ ] Backend: notification‑service
@@ -23,8 +31,7 @@
 
 ## Последние изменения (Cursor)
 
-- Реализован RBAC в `user-service`: RolesGuard, декоратор @Roles('user' | 'admin'), UserController — GET /api/users/me (любой авторизованный), GET /api/users и PATCH /api/users/:id (только admin). JwtStrategy передаёт role в request.user.
-- Обновлены `docs/AUTH_FLOW.md` (раздел RBAC, таблица доступа, примеры с ролями), `docs/API_DOCS.md` (paths и коды для /api/users).
+- Донастройка user-service: README (зависимости, npm install, prisma:migrate, start:dev, таблица эндпоинтов). API_DOCS: детальные контракты Auth/Users (UserCreateDTO, UserLoginDTO, TokensDTO, UserDTO), HTTP-коды, примеры JSON; раздел Catalog API (paths products/categories). workflow_state и TODO обновлены. Начата реализация catalog-service: CRUD продуктов и категорий, фильтры, DTO в libs/dto, секция в SEARCH_AND_FILTERS, описание в SYSTEM_ARCHITECTURE.
 
 ## Формат работы Cursor
 

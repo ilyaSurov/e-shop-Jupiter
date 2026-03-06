@@ -1,24 +1,40 @@
-/** Заглушки DTO для Product, Category, Brand (консистентны с libs/dto) */
+/** DTO для Product (консистентны с libs/dto) */
 
 export interface ProductDTO {
   id: string;
   name: string;
   price: number;
   inStock: number;
-  description?: string;
-  mainImage?: string;
+  description?: string | null;
+  mainImage?: string | null;
   categoryId: string;
-  sku?: string;
-  brand?: string;
+  sku?: string | null;
+  brand?: string | null;
+  characteristics?: Record<string, unknown> | null;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export interface CategoryDTO {
-  id: string;
+export interface ProductCreateDTO {
   name: string;
-  slug: string;
+  price: number;
+  inStock?: number;
+  description?: string | null;
+  mainImage?: string | null;
+  categoryId: string;
+  sku?: string | null;
+  brand?: string | null;
+  characteristics?: Record<string, unknown> | null;
 }
 
-export interface BrandDTO {
-  id: string;
-  name: string;
+export interface ProductUpdateDTO {
+  name?: string;
+  price?: number;
+  inStock?: number;
+  description?: string | null;
+  mainImage?: string | null;
+  categoryId?: string;
+  sku?: string | null;
+  brand?: string | null;
+  characteristics?: Record<string, unknown> | null;
 }

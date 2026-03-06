@@ -108,4 +108,163 @@
 | GET | `/api/users` | UserDTO[] | Нет/невалидный JWT | Не admin | — |
 | PATCH | `/api/users/:id` | UserDTO | Нет/невалидный JWT | Не admin | Пользователь не найден |
 
-По мере появления конкретных эндпоинтов (catalog, orders, payments) этот документ будет дополнен разделами с описанием сущностей и контрактов.
+---
+
+### 10. Auth endpoints — детальные контракты (user-service)
+
+#### 10.1. POST /api/auth/register
+
+**Request (UserCreateDTO):**
+```json
+{
+  "email": "user@example.com",
+  "password": "StrongPassword123"
+}
+```
+- `email` — строка, валидный email, обязательно.
+- `password` — строка, минимум 6 символов, обязательно.
+
+**Response 201 Created (UserDTO):**
+```json
+{
+  "id": "clxx1234567890abcdef",
+  "email": "user@example.com",
+  "role": "user",
+  "createdAt": "2025-02-28T12:00:00.000Z"
+}
+```
+Пароль в ответе не возвращается.
+
+**Коды:** `201` — успех, `400`/`422` — ошибки валидации, `409` — дубликат email.
+
+---
+
+#### 10.2. POST /api/auth/login
+
+**Request (UserLoginDTO):**
+```json
+{
+  "email": "user@example.com",
+  "password": "StrongPassword123"
+}
+```
+
+**Response 200 OK (TokensDTO):**
+```json
+{
+  "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+**Коды:** `200` — успех, `400` — ошибка валидации, `401` — неверный email или пароль.
+
+---
+
+#### 10.3. POST /api/auth/refresh
+
+**Request (тело):** refresh-токен, например в поле `refresh` или в заголовке/cookie (зависит от реализации).
+```json
+{
+  "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+**Response 200 OK (TokensDTO):** новая пара access и refresh (формат как в 10.2).
+
+**Коды:** `200` — успех, `401` — невалидный или истёкший refresh.
+
+---
+
+#### 10.4. GET /api/auth/profile
+
+**Headers:** `Authorization: Bearer <access_token>`.
+
+**Response 200 OK (UserDTO):** объект пользователя без поля password.
+```json
+{
+  "id": "clxx1234567890abcdef",
+  "email": "user@example.com",
+  "role": "user",
+  "createdAt": "2025-02-28T12:00:00.000Z"
+}
+```
+
+**Коды:** `200` — успех, `401` — отсутствует или невалидный JWT.
+
+---
+
+### 11. Users endpoints — детальные контракты (user-service)
+
+#### 11.1. GET /api/users/me
+
+**Headers:** `Authorization: Bearer <access_token>`.
+
+**Response 200 OK (UserDTO):** текущий пользователь (как в 10.4).
+
+**Коды:** `200` — успех, `401` — не авторизован.
+
+---
+
+#### 11.2. GET /api/users (только admin)
+
+**Headers:** `Authorization: Bearer <access_token>` (роль `admin`).
+
+**Response 200 OK:** массив UserDTO.
+```json
+[
+  {
+    "id": "clxx111",
+    "email": "admin@example.com",
+    "role": "admin",
+    "createdAt": "2025-02-28T10:00:00.000Z"
+  },
+  {
+    "id": "clxx222",
+    "email": "user@example.com",
+    "role": "user",
+    "createdAt": "2025-02-28T12:00:00.000Z"
+  }
+]
+```
+
+**Коды:** `200` — успех, `401` — не авторизован, `403` — недостаточно прав (не admin).
+
+---
+
+#### 11.3. PATCH /api/users/:id (только admin)
+
+**Path:** `id` — идентификатор пользователя (cuid).
+
+**Request body:** частичное обновление, например смена роли.
+```json
+{
+  "role": "admin"
+}
+```
+Допустимые значения `role`: `"user"` | `"admin"`.
+
+**Response 200 OK (UserDTO):** обновлённый пользователь.
+
+**Коды:** `200` — успех, `401` — не авторизован, `403` — не admin, `404` — пользователь не найден.
+
+---
+
+### 12. Catalog API (catalog-service)
+
+Базовый префикс: `/api`. Сервис по умолчанию на порту **3002**.
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| GET | `/api/products` | Список товаров (фильтры: price, category, brand, inStock). |
+| GET | `/api/products/:id` | Товар по id. |
+| POST | `/api/products` | Создание товара (для админки). |
+| PATCH | `/api/products/:id` | Обновление товара. |
+| DELETE | `/api/products/:id` | Удаление товара. |
+| GET | `/api/categories` | Список категорий (flat или tree). |
+| GET | `/api/categories/:id` | Категория по id. |
+| POST | `/api/categories` | Создание категории. |
+| PATCH | `/api/categories/:id` | Обновление категории. |
+| DELETE | `/api/categories/:id` | Удаление категории. |
+
+Детальные контракты (query-параметры фильтров, тела запросов ProductCreateDTO, CategoryCreateDTO и т.д.) дополняются по мере стабилизации API каталога.
