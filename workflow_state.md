@@ -3,7 +3,7 @@
 ## Текущий этап
 
 - Стадия: **Заказы и оформление в order-service.**
-- Реализованы в order-service: Prisma-модели `Order` (userId, status, totalAmount, currency) и `OrderItem` (orderId, productId, quantity, price) с миграцией `20260306140000_add_order_and_order_item` (валюта + внешние ключи). OrderService/OrderController: `POST /api/orders` (создание заказа из списка товаров), `GET /api/orders` (список заказов пользователя), `GET /api/orders/:id`, `PATCH /api/orders/:id` (обновление статуса). DTO в `libs/dto/order.dto.ts`: OrderDTO, OrderItemDTO, CreateOrderDTO, CreateOrderItemDTO. Документация: SYSTEM_ARCHITECTURE.md (описание order-service), API_DOCS.md (Order API).
+- Реализованы в order-service: Prisma-модели `Order` (userId, status, totalAmount, currency) и `OrderItem` (orderId, productId, quantity, price) с миграцией `20260306140000_add_order_and_order_item` (валюта + внешние ключи). OrderService/OrderController: `POST /api/orders` (создание заказа из списка товаров), `GET /api/orders` (список заказов пользователя), `GET /api/orders/:id`, `PATCH /api/orders/:id` (обновление статуса). DTO в `libs/dto/order.dto.ts`: OrderDTO, OrderItemDTO, CreateOrderDTO, CreateOrderItemDTO. Документация: SYSTEM_ARCHITECTURE.md (описание order-service), API_DOCS.md (Order API), ORDER_FLOW.md (подробный поток оформления заказа и статусы).
 
 ## Следующие этапы
 
