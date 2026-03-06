@@ -2,23 +2,19 @@
 
 ## Текущий этап
 
-- Стадия: **Реализация аутентификации в user-service завершена.**  
-- Донастроены: README user-service (зависимости, инструкции, список эндпоинтов), детальные контракты в `docs/API_DOCS.md` (register, login, refresh, profile, users/me, users, PATCH users/:id), коды 200, 201, 401, 403, 409 и примеры JSON.
-- Следующий этап: **Начало реализации catalog-service: CRUD продуктов и категорий.**
+- Стадия: **Корзина и сессии (гость → localStorage → синхронизация с БД).**
+- Реализованы в user-service: Cart и Wishlist (Prisma-модели Cart, CartItem, Wishlist, WishlistItem), CartService/CartController (GET/POST/PATCH/DELETE /api/cart), WishlistService/WishlistController (GET/POST/DELETE /api/wishlist). Документация: CART_SESSION_FLOW.md (гость в localStorage, при логине синхронизация, после логина только API), API_DOCS.md (Cart API, Wishlist API), SEARCH_AND_FILTERS.md (подсекция про синхронизацию при логине).
 
-## В работе
+## Следующие этапы
 
-- **catalog-service:** CRUD продуктов и категорий (Product: id, name, price, inStock, description, mainImage, categoryId, sku, brand, characteristics; Category: id, name, slug, parentId, description). Эндпоинты: GET/POST/PATCH/DELETE products, GET/POST/PATCH/DELETE categories, фильтры по price, category, brand, inStock.
-
-## Следующий этап (после catalog-service)
-
-- Реализация корзины и сессий (гость → localStorage → синхронизация с БД).
+- **Заказы и оформление в order-service** — схема заказа, статусы, оформление из корзины.
+- **Frontend (Nuxt SSR) и админка** — каталог, корзина, избранное, личный кабинет, админ-панель.
 
 ## Статус модулей
 
 - [x] Планирование и архитектура
-- [x] Backend: user‑service (auth + RBAC)
-- [ ] Backend: catalog‑service (CRUD products/categories — в работе)
+- [x] Backend: user‑service (auth + RBAC + cart + wishlist)
+- [ ] Backend: catalog‑service (CRUD products/categories — готово, возможны доработки)
 - [ ] Backend: order‑service
 - [ ] Backend: payment‑stub
 - [ ] Backend: notification‑service
@@ -31,7 +27,7 @@
 
 ## Последние изменения (Cursor)
 
-- Донастройка user-service: README (зависимости, npm install, prisma:migrate, start:dev, таблица эндпоинтов). API_DOCS: детальные контракты Auth/Users (UserCreateDTO, UserLoginDTO, TokensDTO, UserDTO), HTTP-коды, примеры JSON; раздел Catalog API (paths products/categories). workflow_state и TODO обновлены. Начата реализация catalog-service: CRUD продуктов и категорий, фильтры, DTO в libs/dto, секция в SEARCH_AND_FILTERS, описание в SYSTEM_ARCHITECTURE.
+- Реализованы корзина и избранное в user-service: libs/dto (CartDTO, CartItemDTO, WishlistDTO, WishlistItemDTO). Prisma: Cart, CartItem, Wishlist, WishlistItem, миграция 20260306130000_add_cart_wishlist. CartModule (CartService, CartController): GET/POST/PATCH/DELETE /api/cart. WishlistModule (WishlistService, WishlistController): GET/POST/DELETE /api/wishlist. Документация: CART_SESSION_FLOW.md (гость — localStorage; при логине — синхронизация через POST /api/cart и POST /api/wishlist; после логина — только API). API_DOCS: Cart API, Wishlist API. SEARCH_AND_FILTERS: подсекция «Синхронизация корзины и избранного при логине». workflow_state и TODO обновлены.
 
 ## Формат работы Cursor
 

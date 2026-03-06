@@ -89,6 +89,10 @@
 | GET | `/api/users` | user-service | Список пользователей (только admin). |
 | PATCH | `/api/users/:id` | user-service | Обновить роль (только admin). |
 | GET | `/api/products` | catalog-service | Список товаров. |
+| GET | `/api/cart` | user-service | Корзина (JWT). |
+| POST | `/api/cart` | user-service | Добавить в корзину (JWT). |
+| GET | `/api/wishlist` | user-service | Избранное (JWT). |
+| POST | `/api/wishlist` | user-service | Добавить в избранное (JWT). |
 | POST | `/api/orders` | order-service | Создание заказа. |
 
 ### 8. Auth endpoints (user-service) — коды ответов
@@ -268,3 +272,42 @@
 | DELETE | `/api/categories/:id` | Удаление категории. |
 
 Детальные контракты (query-параметры фильтров, тела запросов ProductCreateDTO, CategoryCreateDTO и т.д.) дополняются по мере стабилизации API каталога.
+
+---
+
+### 13. Cart API (user-service)
+
+Корзина привязана к авторизованному пользователю. Все запросы требуют заголовок **`Authorization: Bearer <access_token>`**.
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| GET | `/api/cart` | Получить корзину (CartDTO). |
+| POST | `/api/cart` | Добавить позицию в корзину (productId, quantity, price). |
+| PATCH | `/api/cart/:itemId` | Изменить количество позиции. |
+| DELETE | `/api/cart/:itemId` | Удалить позицию из корзины (204). |
+
+**POST /api/cart** — тело: `{ "productId": "string", "quantity": number, "price": number }`. Ответ 200: CartDTO (items, totalAmount, totalQuantity). При повторном добавлении того же productId количество суммируется.
+
+**GET /api/cart** — ответ 200: `{ "items": CartItemDTO[], "totalAmount": number, "totalQuantity": number }`, где CartItemDTO: `{ id, productId, quantity, price }`.
+
+**PATCH /api/cart/:itemId** — тело: `{ "quantity": number }`. Ответ 200: CartDTO.
+
+**Коды:** 200, 204, 401 (не авторизован), 404 (позиция не найдена).
+
+---
+
+### 14. Wishlist API (user-service)
+
+Избранное привязано к авторизованному пользователю. Все запросы требуют **`Authorization: Bearer <access_token>`**.
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| GET | `/api/wishlist` | Получить избранное (WishlistDTO). |
+| POST | `/api/wishlist` | Добавить товар в избранное (productId). |
+| DELETE | `/api/wishlist/:itemId` | Удалить позицию из избранного (204). |
+
+**POST /api/wishlist** — тело: `{ "productId": "string" }`. Ответ 200: WishlistDTO (items: { id, productId }[]).
+
+**GET /api/wishlist** — ответ 200: `{ "items": WishlistItemDTO[] }`.
+
+**Коды:** 200, 204, 401, 404 (позиция не найдена).

@@ -48,5 +48,12 @@
 | GET | `/api/users/me` | Текущий пользователь (JWT). |
 | GET | `/api/users` | Список пользователей (только admin). |
 | PATCH | `/api/users/:id` | Обновление пользователя, в т.ч. роль (только admin). |
+| GET | `/api/cart` | Корзина текущего пользователя (JWT). |
+| POST | `/api/cart` | Добавить позицию в корзину (productId, quantity, price). |
+| PATCH | `/api/cart/:itemId` | Изменить количество в корзине. |
+| DELETE | `/api/cart/:itemId` | Удалить позицию из корзины. |
+| GET | `/api/wishlist` | Избранное текущего пользователя (JWT). |
+| POST | `/api/wishlist` | Добавить товар в избранное (productId). |
+| DELETE | `/api/wishlist/:itemId` | Удалить позицию из избранного. |
 
-Детальные контракты запросов/ответов и коды ошибок — в `docs/API_DOCS.md` и `docs/AUTH_FLOW.md`.
+Детальные контракты запросов/ответов и коды ошибок — в `docs/API_DOCS.md` и `docs/AUTH_FLOW.md`. Поток корзины и синхронизация с localStorage — в `docs/CART_SESSION_FLOW.md`.

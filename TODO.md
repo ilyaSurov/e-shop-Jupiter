@@ -33,11 +33,13 @@ Cursor сам дополняет/редактирует этот список.
 
 ## 4. Backend: order‑service (заказы)
 
+- [x] **feat(cart):** реализовать эндпоинты корзины и избранного в user-service (POST/GET/PATCH/DELETE /api/cart, POST/GET/DELETE /api/wishlist), контракт API для фронта.
+- [x] **docs(cart):** описать поток корзины/избранного и синхронизацию с localStorage в CART_SESSION_FLOW.md.
 - [ ] Создать `order‑service`.
 - [ ] Схема заказа и статусов (`CREATED`, `PAYMENT_PENDING`, `PAID`, `IN_PROGRESS`, `SHIPPED`, `DELIVERED`, `CANCELLED`).
 - [ ] Логика оформления заказа.
-- [ ] Корзина и сессии (гость + авторизованный пользователь).
-- [ ] Написать `CART_SESSION_FLOW.md`.
+- [ ] Корзина и сессии (гость + авторизованный пользователь) — бэкенд-контракт готов; фронт и синхронизация в следующем блоке.
+- [ ] Написать `CART_SESSION_FLOW.md` (базовое описание выполнено).
 
 ## 5. Backend: payment‑stub и интеграции
 
