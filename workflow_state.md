@@ -2,12 +2,11 @@
 
 ## Текущий этап
 
-- Стадия: **Корзина и сессии (гость → localStorage → синхронизация с БД).**
-- Реализованы в user-service: Cart и Wishlist (Prisma-модели Cart, CartItem, Wishlist, WishlistItem), CartService/CartController (GET/POST/PATCH/DELETE /api/cart), WishlistService/WishlistController (GET/POST/DELETE /api/wishlist). Документация: CART_SESSION_FLOW.md (гость в localStorage, при логине синхронизация, после логина только API), API_DOCS.md (Cart API, Wishlist API), SEARCH_AND_FILTERS.md (подсекция про синхронизацию при логине).
+- Стадия: **Заказы и оформление в order-service.**
+- Реализованы в order-service: Prisma-модели `Order` (userId, status, totalAmount, currency) и `OrderItem` (orderId, productId, quantity, price) с миграцией `20260306140000_add_order_and_order_item` (валюта + внешние ключи). OrderService/OrderController: `POST /api/orders` (создание заказа из списка товаров), `GET /api/orders` (список заказов пользователя), `GET /api/orders/:id`, `PATCH /api/orders/:id` (обновление статуса). DTO в `libs/dto/order.dto.ts`: OrderDTO, OrderItemDTO, CreateOrderDTO, CreateOrderItemDTO. Документация: SYSTEM_ARCHITECTURE.md (описание order-service), API_DOCS.md (Order API).
 
 ## Следующие этапы
 
-- **Заказы и оформление в order-service** — схема заказа, статусы, оформление из корзины.
 - **Frontend (Nuxt SSR) и админка** — каталог, корзина, избранное, личный кабинет, админ-панель.
 
 ## Статус модулей
@@ -15,7 +14,7 @@
 - [x] Планирование и архитектура
 - [x] Backend: user‑service (auth + RBAC + cart + wishlist)
 - [ ] Backend: catalog‑service (CRUD products/categories — готово, возможны доработки)
-- [ ] Backend: order‑service
+- [ ] Backend: order‑service (создание/просмотр/статусы заказов — в процессе интеграции с фронтом)
 - [ ] Backend: payment‑stub
 - [ ] Backend: notification‑service
 - [ ] Frontend: Nuxt SSR (каталог, корзина, заказы)

@@ -94,6 +94,9 @@
 | GET | `/api/wishlist` | user-service | Избранное (JWT). |
 | POST | `/api/wishlist` | user-service | Добавить в избранное (JWT). |
 | POST | `/api/orders` | order-service | Создание заказа. |
+| GET | `/api/orders` | order-service | Список заказов пользователя. |
+| GET | `/api/orders/:id` | order-service | Получить заказ по id. |
+| PATCH | `/api/orders/:id` | order-service | Обновить статус заказа (admin). |
 
 ### 8. Auth endpoints (user-service) — коды ответов
 
@@ -311,3 +314,84 @@
 **GET /api/wishlist** — ответ 200: `{ "items": WishlistItemDTO[] }`.
 
 **Коды:** 200, 204, 401, 404 (позиция не найдена).
+
+---
+
+### 15. Order API (order-service)
+
+Все заказы привязаны к пользователю. На уровне контракта `userId` может передаваться явно в теле/параметрах, но в боевом окружении он берётся из JWT / auth‑gateway.
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| POST | `/api/orders` | Создать заказ из списка товаров (корзины). |
+| GET | `/api/orders` | Список заказов пользователя. |
+| GET | `/api/orders/:id` | Получить заказ по id. |
+| PATCH | `/api/orders/:id` | Обновить статус заказа (admin). |
+
+#### 15.1. POST /api/orders
+
+**Request (CreateOrderDTO):**
+```json
+{
+  "userId": "clxx-user-1",
+  "currency": "RUB",
+  "items": [
+    { "productId": "clxx-product-1", "quantity": 2 },
+    { "productId": "clxx-product-2", "quantity": 1 }
+  ]
+}
+```
+
+**Response 201/200 (OrderDTO):**
+```json
+{
+  "id": "clxx-order-1",
+  "userId": "clxx-user-1",
+  "status": "CREATED",
+  "currency": "RUB",
+  "totalAmount": 2750,
+  "items": [
+    {
+      "id": "clxx-order-item-1",
+      "orderId": "clxx-order-1",
+      "productId": "clxx-product-1",
+      "quantity": 2,
+      "price": 1200
+    },
+    {
+      "id": "clxx-order-item-2",
+      "orderId": "clxx-order-1",
+      "productId": "clxx-product-2",
+      "quantity": 1,
+      "price": 350
+    }
+  ],
+  "createdAt": "2026-03-06T12:00:00.000Z",
+  "updatedAt": "2026-03-06T12:00:00.000Z"
+}
+```
+
+**Коды:** `201`/`200` — успех, `400` — нет userId или пустые items, `401` — не авторизован (после подключения JWT).
+
+#### 15.2. GET /api/orders
+
+Параметры: `userId` (обязателен на данном этапе контракта).
+
+**Response 200:** массив OrderDTO (может возвращаться без вложенных items или с ними — по договорённости).
+
+#### 15.3. GET /api/orders/:id
+
+Возвращает полный OrderDTO с позициями.
+
+Коды: `200`, `404` — заказ не найден.
+
+#### 15.4. PATCH /api/orders/:id (admin)
+
+**Request body:**
+```json
+{ "status": "PAID" }
+```
+
+Допустимые значения `status`: `CREATED`, `PAYMENT_PENDING`, `PAID`, `IN_PROGRESS`, `SHIPPED`, `DELIVERED`, `CANCELLED`.
+
+Коды: `200` — успех, `400` — невалидный статус, `401`/`403` — при подключении RBAC для admin, `404` — заказ не найден.
