@@ -79,7 +79,7 @@ export class ProductService {
         categoryId: dto.categoryId,
         sku: dto.sku ?? undefined,
         brand: dto.brand ?? undefined,
-        characteristics: dto.characteristics ?? undefined,
+        characteristics: dto.characteristics as Prisma.InputJsonValue | undefined,
       },
     });
     return this.toDTO(product);
@@ -95,10 +95,14 @@ export class ProductService {
         ...(dto.inStock != null && { inStock: dto.inStock }),
         ...(dto.description !== undefined && { description: dto.description }),
         ...(dto.mainImage !== undefined && { mainImage: dto.mainImage }),
-        ...(dto.categoryId != null && { categoryId: dto.categoryId }),
+        ...(dto.categoryId != null && {
+          category: { connect: { id: dto.categoryId } },
+        }),
         ...(dto.sku !== undefined && { sku: dto.sku }),
         ...(dto.brand !== undefined && { brand: dto.brand }),
-        ...(dto.characteristics !== undefined && { characteristics: dto.characteristics }),
+        ...(dto.characteristics !== undefined && {
+          characteristics: dto.characteristics as Prisma.InputJsonValue,
+        }),
       },
     });
     return this.toDTO(product);

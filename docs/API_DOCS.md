@@ -373,6 +373,8 @@
 
 **Коды:** `201`/`200` — успех, `400` — нет userId или пустые items, `401` — не авторизован (после подключения JWT).
 
+**Интеграция с Nuxt (frontend):** composable `useOrders().createOrder(userId, items, currency)` формирует тело запроса из текущего пользователя (`useAuth().user.id`) и позиций корзины (`useCart().items`), затем вызывает `POST /api/orders`. Ответ (OrderDTO) отображается на странице оформления заказа; при успехе корзина очищается. См. `docs/FRONTEND_FLOW.md`.
+
 #### 15.2. GET /api/orders
 
 Параметры: `userId` (обязателен на данном этапе контракта).

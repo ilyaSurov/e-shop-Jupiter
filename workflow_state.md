@@ -2,12 +2,12 @@
 
 ## Текущий этап
 
-- Стадия: **Заказы и оформление в order-service.**
-- Реализованы в order-service: Prisma-модели `Order` (userId, status, totalAmount, currency) и `OrderItem` (orderId, productId, quantity, price) с миграцией `20260306140000_add_order_and_order_item` (валюта + внешние ключи). OrderService/OrderController: `POST /api/orders` (создание заказа из списка товаров), `GET /api/orders` (список заказов пользователя), `GET /api/orders/:id`, `PATCH /api/orders/:id` (обновление статуса). DTO в `libs/dto/order.dto.ts`: OrderDTO, OrderItemDTO, CreateOrderDTO, CreateOrderItemDTO. Документация: SYSTEM_ARCHITECTURE.md (описание order-service), API_DOCS.md (Order API), ORDER_FLOW.md (подробный поток оформления заказа и статусы).
+- Стадия: **Frontend (Nuxt SSR) и админка.**
+- Реализован Nuxt 3 SSR фронтенд в `frontend/`: страницы главная, каталог, товар, корзина, checkout, auth (login, register, lost-password), личный кабинет, каркас админки. Composables: useAuth (JWT, localStorage, login/register/refresh), useCart (localStorage, sync с /api/cart), useCatalog (/api/products), useOrders (/api/orders). Layout с хедером, футером, виджетом обратной связи. Стили Tailwind, палитра «Юпитер». Документация: FRONTEND_FLOW.md, раздел в README, обновлён API_DOCS (Order API ↔ Nuxt).
 
 ## Следующие этапы
 
-- **Frontend (Nuxt SSR) и админка** — каталог, корзина, избранное, личный кабинет, админ-панель.
+- **Админка (SPA)** — полная реализация панели: Dashboard, каталог, заказы, пользователи и т.д.
 
 ## Статус модулей
 
@@ -17,7 +17,7 @@
 - [ ] Backend: order‑service (создание/просмотр/статусы заказов — в процессе интеграции с фронтом)
 - [ ] Backend: payment‑stub
 - [ ] Backend: notification‑service
-- [ ] Frontend: Nuxt SSR (каталог, корзина, заказы)
+- [x] Frontend: Nuxt SSR (каталог, корзина, заказы, auth, checkout)
 - [ ] Админка: SPA (dashboard, catalog, orders, etc.)
 - [ ] Документация и README для портфолио
 - [ ] Docker‑композ и локальный запуск
@@ -25,6 +25,8 @@
 - [ ] Деплой‑документация для `jupiter-shop58.ru`
 
 ## Последние изменения (Cursor)
+
+- Создан Nuxt 3 SSR фронтенд в `frontend/`: package.json, nuxt.config (runtimeConfig API URLs), Tailwind с палитрой Юпитер. Composables useAuth, useCart, useCatalog, useOrders. Layout default, компоненты AppHeader, AppFooter, AppSlider, ProductCard, FeedbackForm. Страницы: index, catalog, product/[id], cart, checkout, auth/login, auth/register, auth/lost-password, user/profile, admin/index. Middleware auth для /user/profile. Документация: FRONTEND_FLOW.md, раздел Frontend в README, в API_DOCS — связка Order API с Nuxt composables. workflow_state и TODO обновлены.
 
 - Реализованы корзина и избранное в user-service: libs/dto (CartDTO, CartItemDTO, WishlistDTO, WishlistItemDTO). Prisma: Cart, CartItem, Wishlist, WishlistItem, миграция 20260306130000_add_cart_wishlist. CartModule (CartService, CartController): GET/POST/PATCH/DELETE /api/cart. WishlistModule (WishlistService, WishlistController): GET/POST/DELETE /api/wishlist. Документация: CART_SESSION_FLOW.md (гость — localStorage; при логине — синхронизация через POST /api/cart и POST /api/wishlist; после логина — только API). API_DOCS: Cart API, Wishlist API. SEARCH_AND_FILTERS: подсекция «Синхронизация корзины и избранного при логине». workflow_state и TODO обновлены.
 

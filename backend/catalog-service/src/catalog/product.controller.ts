@@ -57,3 +57,4 @@ export class ProductController {
   async remove(@Param('id') id: string) {
     await this.productService.remove(id);
   }
+}
