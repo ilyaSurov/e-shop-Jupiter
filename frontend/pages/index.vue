@@ -1,45 +1,68 @@
 <template>
   <div class="space-y-16">
     <!-- HERO / SLIDER -->
-    <section class="relative h-[70vh] min-h-[480px] max-h-[720px] overflow-hidden">
-      <div class="absolute inset-0">
-        <img
-          src="/images/banner-1.png"
-          alt="Строительные материалы Юпитер"
-          class="w-full h-full object-cover"
-        />
-        <div class="absolute inset-0 bg-black/40" />
+    <section
+      class="hero-slider relative overflow-hidden"
+      @mouseenter="pauseAuto"
+      @mouseleave="resumeAuto"
+    >
+      <div
+        class="hero-slide absolute inset-0"
+        :style="{ backgroundImage: `url(${slides[currentSlide]?.img})` }"
+      >
+        <div class="hero-overlay absolute inset-0" />
       </div>
       <div class="relative h-full flex items-center">
-        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div class="text-white space-y-6">
+        <div class="container mx-auto px-4 pl-6 md:pl-16">
+          <div class="text-white space-y-5 max-w-2xl">
             <h1 class="text-3xl md:text-5xl font-bold leading-tight">
-              Строительные материалы оптом и в розницу
+              {{ slides[currentSlide]?.title }}
             </h1>
-            <p class="text-base md:text-lg text-jupiter-light max-w-xl">
-              Юпитер — надёжный поставщик для частных клиентов и строителей. Доставка по городу и области,
-              честные цены и проверенные бренды.
+            <p class="text-base md:text-lg text-jupiter-light">
+              {{ slides[currentSlide]?.subtitle }}
             </p>
-            <div class="flex flex-wrap gap-4">
-              <NuxtLink
-                to="/catalog"
-                class="inline-flex items-center px-6 py-3 rounded-lg bg-jupiter-orange hover:bg-amber-600 font-medium text-white shadow-lg transition-colors"
-              >
-                Смотреть каталог
-              </NuxtLink>
-              <NuxtLink
-                to="/contacts"
-                class="inline-flex items-center px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 font-medium text-white border border-white/40 backdrop-blur-sm transition-colors"
-              >
-                Контакты и адрес
-              </NuxtLink>
-            </div>
-          </div>
-          <div class="hidden md:block">
-            <AppSlider />
+            <NuxtLink
+              to="/catalog"
+              class="inline-flex items-center px-6 py-3 rounded-lg bg-jupiter-orange hover:bg-amber-600 font-medium text-white shadow-lg transition-colors"
+            >
+              {{ slides[currentSlide]?.btnText }}
+            </NuxtLink>
           </div>
         </div>
       </div>
+
+      <button
+        type="button"
+        class="hero-nav hero-prev"
+        aria-label="Предыдущий слайд"
+        @click="prevSlide"
+      >
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none">
+          <path d="M14 6 8 12l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="hero-nav hero-next"
+        aria-label="Следующий слайд"
+        @click="nextSlide"
+      >
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none">
+          <path d="M10 6 16 12l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <ul class="hero-dots" aria-label="Переключение слайдов">
+        <li v-for="(_, idx) in slides" :key="idx">
+          <button
+            type="button"
+            class="hero-dot"
+            :class="idx === currentSlide ? 'is-active' : ''"
+            :aria-label="`Слайд ${idx + 1}`"
+            @click="goToSlide(idx)"
+          />
+        </li>
+      </ul>
     </section>
 
     <!-- INFOGRAPHICS -->
@@ -214,6 +237,45 @@ useHead({
 
 const { getNewProducts, getDiscountedProducts } = useCatalog()
 
+const slides = ref([
+  {
+    img: '/images/banner-1.png',
+    title: 'Строительные материалы оптом и в розницу',
+    subtitle:
+      'Доставка по Пензе и области, честные цены и проверенные бренды для вашего ремонта.',
+    btnText: 'Смотреть каталог',
+  },
+  {
+    img: '/images/banner-2.png',
+    title: 'Всё для стройки — от фундамента до отделки',
+    subtitle:
+      'Подберём материалы под смету и поможем быстро собрать заказ по списку.',
+    btnText: 'Смотреть каталог',
+  },
+  {
+    img: '/images/banner-3.png',
+    title: 'Скидки для постоянных клиентов и опта',
+    subtitle:
+      'Гибкие условия, консультации и поддержка на всех этапах закупки.',
+    btnText: 'Смотреть каталог',
+  },
+])
+
+const currentSlide = ref(0)
+let timer: ReturnType<typeof setInterval> | null = null
+
+function goToSlide(idx: number) {
+  currentSlide.value = (idx + slides.value.length) % slides.value.length
+}
+
+function nextSlide() {
+  goToSlide(currentSlide.value + 1)
+}
+
+function prevSlide() {
+  goToSlide(currentSlide.value - 1)
+}
+
 const activeTab = ref<'new' | 'discount'>('new')
 const newProducts = ref<Awaited<ReturnType<typeof getNewProducts>>>([])
 const discountedProducts = ref<Awaited<ReturnType<typeof getDiscountedProducts>>>([])
@@ -251,7 +313,27 @@ const reviews = ref<Review[]>([
   },
 ])
 
+function startAuto() {
+  if (timer) return
+  timer = setInterval(() => nextSlide(), 5000)
+}
+
+function stopAuto() {
+  if (!timer) return
+  clearInterval(timer)
+  timer = null
+}
+
+function pauseAuto() {
+  stopAuto()
+}
+
+function resumeAuto() {
+  startAuto()
+}
+
 onMounted(async () => {
+  startAuto()
   try {
     ;[newProducts.value, discountedProducts.value] = await Promise.all([
       getNewProducts().catch(() => []),
@@ -261,9 +343,96 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+onBeforeUnmount(() => {
+  stopAuto()
+})
 </script>
 
 <style scoped>
+.hero-slider {
+  width: 100%;
+  height: 600px;
+}
+
+@media (min-width: 1024px) {
+  .hero-slider {
+    height: 70vh;
+    min-height: 600px;
+    max-height: 820px;
+  }
+}
+
+.hero-slide {
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.hero-overlay {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.hero-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  font-size: 28px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.hero-nav:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-50%) scale(1.02);
+}
+
+.hero-prev {
+  left: 16px;
+}
+
+.hero-next {
+  right: 16px;
+}
+
+.hero-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.hero-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.hero-dot.is-active {
+  background: #f59e0b;
+  transform: scale(1.15);
+}
+
 .info-circle {
   width: 220px;
   height: 220px;

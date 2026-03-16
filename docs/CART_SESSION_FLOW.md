@@ -7,8 +7,8 @@
 - Гость (неавторизованный пользователь):
   - может добавлять товары в корзину и в избранное.
 - Данные гостя хранятся **только в браузере**:
-  - `localStorage.cart` — список позиций корзины,
-  - `localStorage.favorites` (или `localStorage.wishlist`) — список id избранных товаров.
+  - корзина: ключ `jupiter_cart` (формат `{ items, updatedAt }`),
+  - избранное: ключ `jl:guest:wishlist` (массив объектов `{ productId, productData? }`).
 - Формат корзины в `localStorage` (пример до логина):
 
 ```json
@@ -32,7 +32,10 @@
 - Формат избранного в `localStorage` (пример):
 
 ```json
-["clxx-product-1", "clxx-product-3"]
+[
+  { "productId": "clxx-product-1" },
+  { "productId": "clxx-product-3" }
+]
 ```
 
 Фактический ключ и структура могут быть уточнены при реализации фронтенда; принцип: хранение локально до момента логина.
@@ -48,7 +51,7 @@
    { "productId": "clxx-product-1", "quantity": 2, "price": 1200 }
    ```
    Аналогично для остальных позиций (при совпадении productId бэкенд увеличивает количество).
-4. Для каждого id из избранного фронтенд вызывает **`POST /api/wishlist`** с телом:
+4. Для каждого `productId` из избранного фронтенд вызывает **`POST /api/wishlist`** с телом:
    ```json
    { "productId": "clxx-product-1" }
    ```
@@ -61,7 +64,7 @@
 1. `POST /api/auth/login` → 200, `{ "access": "...", "refresh": "..." }`
 2. `GET /api/cart` (с заголовком `Authorization: Bearer <access>`) → текущая корзина пользователя (может быть пустой).
 3. Для каждого элемента из `localStorage.cart`: `POST /api/cart` с `{ productId, quantity, price }`.
-4. Для каждого id из `localStorage.favorites`: `POST /api/wishlist` с `{ productId }`.
+4. Для каждого `productId` из `jl:guest:wishlist`: `POST /api/wishlist` с `{ productId }`.
 5. При необходимости: `GET /api/cart` и `GET /api/wishlist` для отображения итогового состояния.
 
 ### 3. После логина: корзина управляется только через /api/cart и /api/wishlist

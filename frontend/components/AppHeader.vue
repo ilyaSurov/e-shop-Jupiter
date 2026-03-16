@@ -22,6 +22,12 @@
               stroke-linejoin="round"
             />
           </svg>
+          <span
+            v-if="wishlistCount > 0"
+            class="absolute -right-2 -top-2 rounded-full bg-jupiter-orange px-1.5 text-xs font-semibold"
+          >
+            {{ wishlistCount }}
+          </span>
         </NuxtLink>
         <NuxtLink to="/cart" class="relative hover:text-jupiter-orange transition-colors">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
@@ -73,4 +79,10 @@
 <script setup lang="ts">
 const { isLoggedIn } = useAuth()
 const { totalQuantity } = useCart()
+const { count: wishlistCount, loadWishlist, initGuestFromStorage } = useWishlist()
+
+onMounted(async () => {
+  initGuestFromStorage()
+  await loadWishlist()
+})
 </script>

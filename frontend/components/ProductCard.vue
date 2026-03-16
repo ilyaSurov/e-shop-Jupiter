@@ -2,6 +2,22 @@
   <div
     class="bg-white rounded-lg shadow-md border border-jupiter-light overflow-hidden hover:shadow-lg transition-shadow"
   >
+    <button
+      type="button"
+      class="absolute mt-3 ml-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 border border-jupiter-light text-jupiter-gray hover:text-jupiter-orange hover:border-jupiter-orange transition-colors"
+      aria-label="Добавить в избранное"
+      @click.prevent="toggleWishlist"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M12.1 6.3 12 6.4l-.1-.1C10.1 4.6 7.4 4.6 5.7 6.2c-1.7 1.7-1.7 4.4 0 6.1l.1.1L12 18l6.2-5.6.1-.1c1.7-1.7 1.7-4.4 0-6.1-1.7-1.6-4.4-1.6-6.2.1Z"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
     <NuxtLink :to="`/product/${product.id}`" class="block">
       <div
         v-if="product.mainImage"
@@ -35,6 +51,7 @@ import type { Product } from '~/composables/useCatalog'
 const props = defineProps<{ product: Product }>()
 
 const { addItem } = useCart()
+const { addToWishlist } = useWishlist()
 
 function formatPrice(n: number) {
   return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(n)
@@ -42,5 +59,9 @@ function formatPrice(n: number) {
 
 function addToCart() {
   addItem(props.product.id, 1, props.product.price)
+}
+
+async function toggleWishlist() {
+  await addToWishlist(props.product)
 }
 </script>
