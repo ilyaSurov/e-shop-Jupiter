@@ -44,6 +44,22 @@ export function useCatalog() {
     return await $fetch<Product[]>(url)
   }
 
+  async function getNewProducts(): Promise<Product[]> {
+    const params = new URLSearchParams()
+    params.set('sort', 'createdAt:desc')
+    params.set('take', '12')
+    const url = `${config.apiCatalogUrl}/products?${params.toString()}`
+    return await $fetch<Product[]>(url)
+  }
+
+  async function getDiscountedProducts(): Promise<Product[]> {
+    const params = new URLSearchParams()
+    params.set('discountOnly', 'true')
+    params.set('take', '12')
+    const url = `${config.apiCatalogUrl}/products?${params.toString()}`
+    return await $fetch<Product[]>(url)
+  }
+
   async function getProduct(id: string): Promise<Product | null> {
     try {
       return await $fetch<Product>(`${config.apiCatalogUrl}/products/${id}`)
@@ -60,5 +76,7 @@ export function useCatalog() {
     getProducts,
     getProduct,
     getCategories,
+    getNewProducts,
+    getDiscountedProducts,
   }
 }
