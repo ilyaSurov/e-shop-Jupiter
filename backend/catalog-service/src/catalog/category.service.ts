@@ -4,7 +4,7 @@ import { CategoryCreateDTO, CategoryUpdateDTO } from './dto/category.dto';
 
 @Injectable()
 export class CategoryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(readonly prisma: PrismaService) {}
 
   private toDTO(row: {
     id: string;

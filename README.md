@@ -86,3 +86,12 @@ Backend‑сервисы, Nuxt‑фронтенд и админка создаю
 - **Админка** (`/admin`) — каркас; полная реализация отложена.
 
 Подробный поток работы фронтенда (загрузка, каталог, auth, корзина, checkout) описан в `docs/FRONTEND_FLOW.md`.
+
+---
+
+### Admin Panel (SPA)
+
+Vue 3 SPA at dmin/. Start: cd admin && npm run dev => http://localhost:5173
+
+Sections: Dashboard, Products, Categories, Orders, Users, Settings.
+Access: admin role only. Docs: docs/ADMIN_API.md

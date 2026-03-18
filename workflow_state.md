@@ -2,12 +2,12 @@
 
 ## Текущий этап
 
-- Стадия: **Frontend (Nuxt SSR) и админка.**
+- Стадия: **Административная панель (admin‑SPA)** — реализована полностью.
 - Реализован Nuxt 3 SSR фронтенд в `frontend/`: страницы главная, каталог, товар, корзина, checkout, auth (login, register, lost-password), личный кабинет, каркас админки. Composables: useAuth (JWT, localStorage, login/register/refresh), useCart (localStorage, sync с /api/cart), useCatalog (/api/products), useOrders (/api/orders). Layout с хедером, футером, виджетом обратной связи. Стили Tailwind, палитра «Юпитер». Документация: FRONTEND_FLOW.md, раздел в README, обновлён API_DOCS (Order API ↔ Nuxt).
 
 ## Следующие этапы
 
-- **Админка (SPA)** — полная реализация панели: Dashboard, каталог, заказы, пользователи и т.д.
+- **Деплой и SEO / аналитика** — Docker Compose, Nginx, SEO-оптимизация, Google Analytics.
 
 ## Статус модулей
 
