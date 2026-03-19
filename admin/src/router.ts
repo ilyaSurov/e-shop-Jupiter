@@ -46,6 +46,10 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
+  {
+    path: '/',
+    redirect: '/login'
+  },
 ]
 
 const router = createRouter({
