@@ -61,7 +61,7 @@
                 {{ p.inStock > 0 ? p.inStock : '0' }}
               </span>
             </td>
-            <td>{{ p.category?.name ?? p.categoryId.slice(0, 8) }}</td>
+            <td>{{ p.category?.name ?? (p.categoryId ? p.categoryId.slice(0, 8) + '…' : '—') }}</td>
             <td>{{ p.brand ?? '—' }}</td>
             <td class="date-cell">{{ formatDate(p.createdAt) }}</td>
             <td>
@@ -114,8 +114,30 @@
           </div>
         </div>
         <div class="field">
-          <label>Изображение (URL)</label>
-          <input v-model="form.mainImage" class="input" placeholder="https://..." />
+          <label>Главное изображение</label>
+          <div class="img-upload-row">
+            <div v-if="form.mainImage" class="img-preview">
+              <img :src="imgSrc(form.mainImage)" alt="preview" />
+              <button type="button" class="img-remove" @click="form.mainImage = ''">✕</button>
+            </div>
+            <label class="upload-btn" :class="{ 'upload-btn--loading': uploadingMain }">
+              <span>{{ uploadingMain ? 'Загрузка...' : (form.mainImage ? 'Заменить' : '+ Загрузить') }}</span>
+              <input type="file" accept="image/*" class="hidden-file" :disabled="uploadingMain" @change="pickMainImage" />
+            </label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Галерея изображений</label>
+          <div class="gallery-grid">
+            <div v-for="(url, idx) in form.images" :key="idx" class="gallery-item">
+              <img :src="imgSrc(url)" alt="" />
+              <button type="button" class="img-remove" @click="removeGalleryImage(idx)">✕</button>
+            </div>
+            <label class="upload-btn upload-btn--sm" :class="{ 'upload-btn--loading': uploadingGallery }">
+              <span>{{ uploadingGallery ? '...' : '+ Добавить' }}</span>
+              <input type="file" accept="image/*" multiple class="hidden-file" :disabled="uploadingGallery" @change="pickGalleryImages" />
+            </label>
+          </div>
         </div>
         <div class="field">
           <label>Описание</label>
@@ -154,6 +176,12 @@ import { useCategoriesStore } from '../stores/categories'
 import Paginator from '../components/Paginator.vue'
 import Modal from '../components/Modal.vue'
 
+const CATALOG_BASE = 'http://26.84.166.84:3002'
+function imgSrc(url: string) {
+  if (!url) return ''
+  return url.startsWith('http') ? url : `${CATALOG_BASE}${url}`
+}
+
 const store = useProductsStore()
 const catStore = useCategoriesStore()
 
@@ -186,10 +214,37 @@ function setSort(field: string) {
 
 const form = reactive<{
   name: string; sku: string; price: number; inStock: number;
-  categoryId: string; brand: string; mainImage: string; description: string;
+  categoryId: string; brand: string; mainImage: string; images: string[]; description: string;
 }>({
-  name: '', sku: '', price: 0, inStock: 0, categoryId: '', brand: '', mainImage: '', description: '',
+  name: '', sku: '', price: 0, inStock: 0, categoryId: '', brand: '', mainImage: '', images: [], description: '',
 })
+
+const uploadingMain = ref(false)
+const uploadingGallery = ref(false)
+
+async function pickMainImage(e: Event) {
+  const file = (e.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  uploadingMain.value = true
+  try { form.mainImage = await store.uploadImage(file) }
+  catch { alert('Ошибка загрузки изображения') }
+  finally { uploadingMain.value = false; (e.target as HTMLInputElement).value = '' }
+}
+
+async function pickGalleryImages(e: Event) {
+  const files = Array.from((e.target as HTMLInputElement).files ?? [])
+  if (!files.length) return
+  uploadingGallery.value = true
+  try {
+    for (const file of files) {
+      const url = await store.uploadImage(file)
+      form.images.push(url)
+    }
+  } catch { alert('Ошибка загрузки изображения') }
+  finally { uploadingGallery.value = false; (e.target as HTMLInputElement).value = '' }
+}
+
+function removeGalleryImage(idx: number) { form.images.splice(idx, 1) }
 
 let debounceTimer: ReturnType<typeof setTimeout>
 function debouncedFetch() {
@@ -233,7 +288,7 @@ function toggleAll(e: Event) {
 
 function openCreate() {
   editItem.value = null
-  Object.assign(form, { name: '', sku: '', price: 0, inStock: 0, categoryId: '', brand: '', mainImage: '', description: '' })
+  Object.assign(form, { name: '', sku: '', price: 0, inStock: 0, categoryId: '', brand: '', mainImage: '', images: [], description: '' })
   characteristicsRaw.value = ''
   charError.value = ''; formError.value = ''
   showModal.value = true
@@ -243,7 +298,8 @@ function openEdit(p: Product) {
   editItem.value = p
   Object.assign(form, {
     name: p.name, sku: p.sku ?? '', price: p.price, inStock: p.inStock,
-    categoryId: p.categoryId, brand: p.brand ?? '', mainImage: p.mainImage ?? '', description: p.description ?? '',
+    categoryId: p.categoryId ?? '', brand: p.brand ?? '', mainImage: p.mainImage ?? '',
+    images: [...(p.images ?? [])], description: p.description ?? '',
   })
   characteristicsRaw.value = p.characteristics ? JSON.stringify(p.characteristics, null, 2) : ''
   charError.value = ''; formError.value = ''
@@ -264,9 +320,9 @@ async function saveProduct() {
   try {
     const payload = {
       name: form.name, sku: form.sku || null, price: form.price, inStock: form.inStock,
-      categoryId: form.categoryId, brand: form.brand || null,
-      mainImage: form.mainImage || null, description: form.description || null,
-      characteristics: characteristics ?? null,
+      categoryId: form.categoryId || null, brand: form.brand || null,
+      mainImage: form.mainImage || null, images: form.images,
+      description: form.description || null, characteristics: characteristics ?? null,
     }
     if (editItem.value) {
       await store.updateProduct(editItem.value.id, payload)
@@ -429,4 +485,33 @@ onMounted(async () => {
 .btn-sm { padding: 5px 12px; font-size: 13px; }
 .loading-state { padding: 24px; text-align: center; color: #94a3b8; }
 .empty-state { padding: 40px; text-align: center; color: #94a3b8; font-size: 14px; }
+
+/* Image upload */
+.hidden-file { display: none; }
+.img-upload-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.img-preview {
+  position: relative; width: 72px; height: 72px; border-radius: 8px;
+  border: 1.5px solid #e2e8f0; overflow: hidden;
+}
+.img-preview img { width: 100%; height: 100%; object-fit: cover; }
+.img-remove {
+  position: absolute; top: 2px; right: 2px; width: 18px; height: 18px;
+  border-radius: 50%; background: rgba(0,0,0,0.55); color: #fff;
+  border: none; font-size: 10px; cursor: pointer; line-height: 18px; text-align: center; padding: 0;
+}
+.upload-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 7px 14px; background: #f1f5f9; border: 1.5px dashed #cbd5e1;
+  border-radius: 8px; font-size: 13px; color: #475569; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.upload-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+.upload-btn--loading { opacity: 0.6; pointer-events: none; }
+.upload-btn--sm { padding: 5px 10px; font-size: 12px; }
+.gallery-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gallery-item {
+  position: relative; width: 64px; height: 64px; border-radius: 7px;
+  border: 1.5px solid #e2e8f0; overflow: hidden;
+}
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; }
 </style>

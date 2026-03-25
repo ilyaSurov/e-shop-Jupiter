@@ -98,6 +98,19 @@
           <label>Описание</label>
           <textarea v-model="form.description" class="input textarea" rows="3"></textarea>
         </div>
+        <div class="field">
+          <label>Изображение категории</label>
+          <div class="img-upload-row">
+            <div v-if="form.image" class="img-preview">
+              <img :src="imgSrc(form.image)" alt="preview" />
+              <button type="button" class="img-remove" @click="form.image = ''">✕</button>
+            </div>
+            <label class="upload-btn" :class="{ 'upload-btn--loading': uploadingImage }">
+              <span>{{ uploadingImage ? 'Загрузка...' : (form.image ? 'Заменить' : '+ Загрузить') }}</span>
+              <input type="file" accept="image/*" class="hidden-file" :disabled="uploadingImage" @change="pickCategoryImage" />
+            </label>
+          </div>
+        </div>
         <div v-if="formError" class="form-error">{{ formError }}</div>
       </form>
       <template #footer>
@@ -124,6 +137,12 @@ import { ref, reactive, computed, onMounted, defineComponent, h } from 'vue'
 import { useCategoriesStore, type Category } from '../stores/categories'
 import Modal from '../components/Modal.vue'
 
+const CATALOG_BASE = 'http://26.84.166.84:3002'
+function imgSrc(url: string) {
+  if (!url) return ''
+  return url.startsWith('http') ? url : `${CATALOG_BASE}${url}`
+}
+
 const store = useCategoriesStore()
 const search = ref('')
 const typeFilter = ref('')
@@ -134,7 +153,17 @@ const deleteId = ref<string | null>(null)
 const saving = ref(false)
 const formError = ref('')
 
-const form = reactive({ name: '', slug: '', parentId: '', description: '' })
+const form = reactive({ name: '', slug: '', parentId: '', description: '', image: '' })
+const uploadingImage = ref(false)
+
+async function pickCategoryImage(e: Event) {
+  const file = (e.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  uploadingImage.value = true
+  try { form.image = await store.uploadImage(file) }
+  catch { alert('Ошибка загрузки изображения') }
+  finally { uploadingImage.value = false; (e.target as HTMLInputElement).value = '' }
+}
 
 const availableParents = computed(() =>
   store.items.filter((c) => !editItem.value || c.id !== editItem.value.id),
@@ -162,14 +191,15 @@ function resetFilters() {
 
 function openCreate() {
   editItem.value = null
-  Object.assign(form, { name: '', slug: '', parentId: '', description: '' })
+  Object.assign(form, { name: '', slug: '', parentId: '', description: '', image: '' })
   formError.value = ''; showModal.value = true
 }
 
 function openEdit(c: Category) {
   editItem.value = c
   Object.assign(form, {
-    name: c.name, slug: c.slug, parentId: c.parentId ?? '', description: c.description ?? '',
+    name: c.name, slug: c.slug, parentId: c.parentId ?? '',
+    description: c.description ?? '', image: c.image ?? '',
   })
   formError.value = ''; showModal.value = true
 }
@@ -197,6 +227,7 @@ async function saveCategory() {
       slug: form.slug,
       parentId: form.parentId || null,
       description: form.description || undefined,
+      image: form.image || null,
     }
     if (editItem.value) {
       await store.updateCategory(editItem.value.id, dto)
@@ -345,4 +376,25 @@ onMounted(fetchNow)
 .btn-danger { padding: 8px 18px; background: #dc2626; color: #fff; border: none; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .loading-state { padding: 24px; text-align: center; color: #94a3b8; }
 .empty-state { padding: 40px; text-align: center; color: #94a3b8; font-size: 14px; }
+
+.hidden-file { display: none; }
+.img-upload-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.img-preview {
+  position: relative; width: 72px; height: 72px; border-radius: 8px;
+  border: 1.5px solid #e2e8f0; overflow: hidden;
+}
+.img-preview img { width: 100%; height: 100%; object-fit: cover; }
+.img-remove {
+  position: absolute; top: 2px; right: 2px; width: 18px; height: 18px;
+  border-radius: 50%; background: rgba(0,0,0,0.55); color: #fff;
+  border: none; font-size: 10px; cursor: pointer; line-height: 18px; text-align: center; padding: 0;
+}
+.upload-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 7px 14px; background: #f1f5f9; border: 1.5px dashed #cbd5e1;
+  border-radius: 8px; font-size: 13px; color: #475569; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.upload-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+.upload-btn--loading { opacity: 0.6; pointer-events: none; }
 </style>

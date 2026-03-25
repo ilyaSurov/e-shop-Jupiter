@@ -15,6 +15,9 @@ export interface Order {
   status: string
   totalAmount: number
   currency: string
+  address?: string | null
+  customerName?: string | null
+  customerPhone?: string | null
   createdAt: string
   updatedAt: string
   items?: OrderItem[]

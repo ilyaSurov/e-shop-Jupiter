@@ -45,12 +45,12 @@ export const useAuthStore = defineStore('auth', {
       const res = await axios.post<{
         access: string
         refresh: string
-      }>('http://localhost:3001/api/auth/login', { email, password })
+      }>('http://26.84.166.84:3001/api/auth/login', { email, password })
       const access = res.data.access
       this.accessToken = access
       localStorage.setItem(ACCESS_KEY, access)
       // загрузим профиль
-      const me = await axios.get<AdminUser>('http://localhost:3001/api/auth/profile', {
+      const me = await axios.get<AdminUser>('http://26.84.166.84:3001/api/auth/profile', {
         headers: { Authorization: `Bearer ${access}` },
       })
       this.user = me.data

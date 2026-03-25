@@ -40,6 +40,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import('./views/UserList.vue'),
       },
       {
+        path: 'feedback',
+        name: 'admin-feedback',
+        component: () => import('./views/FeedbackList.vue'),
+      },
+      {
         path: 'settings',
         name: 'admin-settings',
         component: () => import('./views/SettingsPage.vue'),

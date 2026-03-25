@@ -64,6 +64,7 @@ const navItems = [
   { to: '/admin/categories', icon: '📂', label: 'Категории' },
   { to: '/admin/orders', icon: '🛒', label: 'Заказы' },
   { to: '/admin/users', icon: '👥', label: 'Пользователи' },
+  { to: '/admin/feedback', icon: '💬', label: 'Обратная связь' },
   { to: '/admin/settings', icon: '⚙️', label: 'Настройки' },
 ]
 
@@ -73,6 +74,7 @@ const PAGE_LABELS: Record<string, string> = {
   '/admin/categories': 'Категории',
   '/admin/orders': 'Заказы',
   '/admin/users': 'Пользователи',
+  '/admin/feedback': 'Обратная связь',
   '/admin/settings': 'Настройки',
 }
 
