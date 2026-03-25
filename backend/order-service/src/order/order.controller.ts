@@ -9,16 +9,18 @@ import {
   Query,
 } from '@nestjs/common';
 import { OrderService } from './order.service';
-import { OrderStatus } from '@prisma/client';
 
 interface CreateOrderDto {
   userId?: string;
   items: { productId: string; quantity: number }[];
   currency?: string;
+  address?: string;
+  customerName?: string;
+  customerPhone?: string;
 }
 
 interface UpdateOrderStatusDto {
-  status: OrderStatus;
+  status: string;
 }
 
 @Controller('api/orders')
@@ -28,13 +30,15 @@ export class OrderController {
   @Post()
   createOrder(@Body() dto: CreateOrderDto) {
     if (!dto.userId) {
-      // На этом этапе userId передаётся явно; позже может браться из JWT / gateway.
       throw new BadRequestException('userId is required');
     }
     return this.orderService.createOrder({
       userId: dto.userId,
       items: dto.items,
       currency: dto.currency,
+      address: dto.address,
+      customerName: dto.customerName,
+      customerPhone: dto.customerPhone,
     });
   }
 

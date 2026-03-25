@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Prisma, OrderStatus } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 const STATUS_TRANSITIONS: Record<string, string[]> = {
   CREATED: ['PAYMENT_PENDING', 'CANCELLED'],
@@ -21,6 +21,9 @@ interface CreateOrderInput {
   userId: string;
   items: CreateOrderItemInput[];
   currency?: string;
+  address?: string;
+  customerName?: string;
+  customerPhone?: string;
 }
 
 @Injectable()
@@ -46,9 +49,12 @@ export class OrderService {
   private toOrderDTO(order: {
     id: string;
     userId: string;
-    status: OrderStatus;
+    status: string;
     totalAmount: Prisma.Decimal;
     currency: string;
+    address?: string | null;
+    customerName?: string | null;
+    customerPhone?: string | null;
     createdAt: Date;
     updatedAt: Date;
     items?: {
@@ -65,6 +71,9 @@ export class OrderService {
       status: order.status,
       totalAmount: Number(order.totalAmount),
       currency: order.currency,
+      address: order.address ?? null,
+      customerName: order.customerName ?? null,
+      customerPhone: order.customerPhone ?? null,
       createdAt: order.createdAt.toISOString(),
       updatedAt: order.updatedAt.toISOString(),
       items: order.items?.map((i) => this.toItemDTO(i)),
@@ -76,7 +85,6 @@ export class OrderService {
       throw new BadRequestException('Order must contain at least one item');
     }
 
-    // Загружаем товары, чтобы взять актуальные цены
     const productIds = Array.from(new Set(input.items.map((i) => i.productId)));
     const products = await this.prisma.product.findMany({
       where: { id: { in: productIds } },
@@ -85,6 +93,16 @@ export class OrderService {
       throw new BadRequestException('One or more products not found');
     }
     const productMap = new Map(products.map((p) => [p.id, p]));
+
+    // Проверяем наличие на складе
+    for (const item of input.items) {
+      const product = productMap.get(item.productId)!;
+      if (product.inStock < item.quantity) {
+        throw new BadRequestException(
+          `Недостаточно товара "${product.name}" на складе. В наличии: ${product.inStock} шт.`,
+        );
+      }
+    }
 
     const itemsData = input.items.map((item) => {
       const product = productMap.get(item.productId)!;
@@ -100,17 +118,31 @@ export class OrderService {
       0,
     );
 
-    const order = await this.prisma.order.create({
-      data: {
-        userId: input.userId,
-        status: OrderStatus.CREATED,
-        currency: input.currency ?? 'RUB',
-        totalAmount,
-        items: {
-          create: itemsData,
+    // Создаём заказ и списываем остатки в одной транзакции
+    const order = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.order.create({
+        data: {
+          userId: input.userId,
+          status: 'CREATED',
+          currency: input.currency ?? 'RUB',
+          totalAmount,
+          address: input.address ?? null,
+          customerName: input.customerName ?? null,
+          customerPhone: input.customerPhone ?? null,
+          items: { create: itemsData },
         },
-      },
-      include: { items: true },
+        include: { items: true },
+      });
+
+      // Списываем остатки
+      for (const item of input.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { inStock: { decrement: item.quantity } },
+        });
+      }
+
+      return created;
     });
 
     return this.toOrderDTO(order);
@@ -121,9 +153,7 @@ export class OrderService {
       where: { id: orderId },
       include: { items: true },
     });
-    if (!order) {
-      throw new NotFoundException('Order not found');
-    }
+    if (!order) throw new NotFoundException('Order not found');
     return this.toOrderDTO(order);
   }
 
@@ -136,7 +166,7 @@ export class OrderService {
     return orders.map((o) => this.toOrderDTO(o));
   }
 
-  async updateOrderStatus(orderId: string, status: OrderStatus) {
+  async updateOrderStatus(orderId: string, status: string) {
     const order = await this.prisma.order.update({
       where: { id: orderId },
       data: { status },
@@ -160,7 +190,7 @@ export class OrderService {
     const skip = (page - 1) * limit;
 
     const where: Prisma.OrderWhereInput = {};
-    if (query.status) where.status = query.status as OrderStatus;
+    if (query.status) where.status = query.status;
     if (query.userId) where.userId = query.userId;
     if (query.startDate || query.endDate) {
       where.createdAt = {
@@ -205,7 +235,7 @@ export class OrderService {
 
     const updated = await this.prisma.order.update({
       where: { id: orderId },
-      data: { status: newStatus as OrderStatus },
+      data: { status: newStatus },
       include: { items: true },
     });
     return this.toOrderDTO(updated);
