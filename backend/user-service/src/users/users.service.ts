@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from '../auth/auth.service';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateUserDto, UpdateProfileDto } from './dto/update-user.dto';
 import { Prisma } from '@prisma/client';
 
 export interface UserDTO {
@@ -9,6 +9,8 @@ export interface UserDTO {
   email: string;
   role: string;
   isBlocked: boolean;
+  fullName?: string | null;
+  phone?: string | null;
   createdAt?: string;
 }
 
@@ -27,6 +29,16 @@ export interface PaginatedUsersDTO {
   limit: number;
 }
 
+const USER_SELECT = {
+  id: true,
+  email: true,
+  role: true,
+  isBlocked: true,
+  fullName: true,
+  phone: true,
+  createdAt: true,
+} as const;
+
 @Injectable()
 export class UsersService {
   constructor(
@@ -35,14 +47,18 @@ export class UsersService {
   ) {}
 
   async getMe(userId: string): Promise<UserDTO> {
-    const u = await this.authService.getProfile(userId);
-    return { ...u, isBlocked: false };
+    const u = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: USER_SELECT,
+    });
+    if (!u) throw new NotFoundException('Пользователь не найден');
+    return this.toDTO(u);
   }
 
   async findAll(): Promise<UserDTO[]> {
     const users = await this.prisma.user.findMany({
       orderBy: { createdAt: 'desc' },
-      select: { id: true, email: true, role: true, isBlocked: true, createdAt: true },
+      select: USER_SELECT,
     });
     return users.map((u) => this.toDTO(u));
   }
@@ -63,7 +79,7 @@ export class UsersService {
       this.prisma.user.findMany({
         where,
         orderBy: { createdAt: 'desc' },
-        select: { id: true, email: true, role: true, isBlocked: true, createdAt: true },
+        select: USER_SELECT,
         skip,
         take: limit,
       }),
@@ -76,7 +92,7 @@ export class UsersService {
   async findOneAdmin(id: string): Promise<UserDTO> {
     const user = await this.prisma.user.findUnique({
       where: { id },
-      select: { id: true, email: true, role: true, isBlocked: true, createdAt: true },
+      select: USER_SELECT,
     });
     if (!user) throw new NotFoundException('Пользователь не найден');
     return this.toDTO(user);
@@ -88,16 +104,44 @@ export class UsersService {
     const data: Prisma.UserUpdateInput = {};
     if (dto.role != null) data.role = dto.role as string;
     if (dto.isBlocked != null) data.isBlocked = dto.isBlocked;
-    const updated = await this.prisma.user.update({ where: { id }, data });
+    const updated = await this.prisma.user.update({
+      where: { id },
+      data,
+      select: USER_SELECT,
+    });
     return this.toDTO(updated);
   }
 
-  private toDTO(user: { id: string; email: string; role: string; isBlocked: boolean; createdAt?: Date | null }): UserDTO {
+  async updateProfile(userId: string, dto: UpdateProfileDto): Promise<UserDTO> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('Пользователь не найден');
+    const data: Prisma.UserUpdateInput = {};
+    if (dto.fullName !== undefined) data.fullName = dto.fullName || null;
+    if (dto.phone !== undefined) data.phone = dto.phone || null;
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data,
+      select: USER_SELECT,
+    });
+    return this.toDTO(updated);
+  }
+
+  private toDTO(user: {
+    id: string;
+    email: string;
+    role: string;
+    isBlocked: boolean;
+    fullName?: string | null;
+    phone?: string | null;
+    createdAt?: Date | null;
+  }): UserDTO {
     return {
       id: user.id,
       email: user.email,
       role: user.role,
       isBlocked: user.isBlocked,
+      fullName: user.fullName ?? null,
+      phone: user.phone ?? null,
       createdAt: user.createdAt?.toISOString(),
     };
   }

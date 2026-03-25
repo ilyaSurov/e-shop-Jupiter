@@ -15,6 +15,8 @@ model User {
   password  String
   role      String   @default("user")
   isBlocked Boolean  @default(false)
+  fullName  String?
+  phone     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   cart      Cart?
@@ -63,9 +65,14 @@ model WishlistItem {
 }
 
 model Category {
-  id   String @id @default(cuid())
-  name String
-  slug String @unique
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  parentId    String?
+  description String?
+  image       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model Brand {
@@ -74,26 +81,32 @@ model Brand {
 }
 
 model Product {
-  id          String   @id @default(cuid())
-  name        String
-  price       Decimal  @db.Decimal(12, 2)
-  inStock     Int      @default(0)
-  description String?
-  mainImage   String?
-  categoryId  String
-  sku         String?  @unique
-  brand       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(cuid())
+  name            String
+  price           Decimal  @db.Decimal(12, 2)
+  inStock         Int      @default(0)
+  description     String?
+  mainImage       String?
+  images          String[]
+  characteristics Json?
+  categoryId      String?
+  sku             String?  @unique
+  brand           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model Order {
-  id          String   @id @default(cuid())
-  userId      String
-  status      String   @default("CREATED")
-  totalAmount Decimal  @db.Decimal(12, 2)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String   @id @default(cuid())
+  userId        String
+  status        String   @default("CREATED")
+  totalAmount   Decimal  @db.Decimal(12, 2)
+  currency      String   @default("RUB")
+  address       String?
+  customerName  String?
+  customerPhone String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 model OrderItem {
@@ -102,4 +115,21 @@ model OrderItem {
   productId String
   quantity  Int
   price     Decimal @db.Decimal(12, 2)
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String
+  subject   String   @default("question")
+  message   String
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

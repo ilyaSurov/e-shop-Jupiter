@@ -13,7 +13,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { UsersService } from './users.service';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateUserDto, UpdateProfileDto } from './dto/update-user.dto';
 
 export interface RequestWithUser extends Request {
   user: JwtPayload;
@@ -27,6 +27,12 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   getMe(@Req() req: RequestWithUser) {
     return this.usersService.getMe(req.user.sub);
+  }
+
+  @Patch('me')
+  @UseGuards(JwtAuthGuard)
+  updateMe(@Req() req: RequestWithUser, @Body() dto: UpdateProfileDto) {
+    return this.usersService.updateProfile(req.user.sub, dto);
   }
 
   @Get()

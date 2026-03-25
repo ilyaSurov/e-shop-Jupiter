@@ -22,6 +22,8 @@ export interface UserDTO {
   id: string;
   email: string;
   role: string;
+  fullName?: string | null;
+  phone?: string | null;
   createdAt?: string;
 }
 
@@ -53,6 +55,8 @@ export class AuthService {
       id: user.id,
       email: user.email,
       role: user.role,
+      fullName: (user as any).fullName ?? null,
+      phone: (user as any).phone ?? null,
       createdAt: user.createdAt?.toISOString(),
     };
   }
