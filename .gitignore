@@ -7,3 +7,9 @@
 # Node/Nest artifacts (будут актуальны, когда добавим package.json)
 node_modules/
 dist/
+
+# Build cache artifacts
+*.tsbuildinfo
+
+# Runtime uploads (generated)
+backend/**/uploads/
