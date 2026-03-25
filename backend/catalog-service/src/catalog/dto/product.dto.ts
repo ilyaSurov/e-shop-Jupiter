@@ -1,5 +1,3 @@
-/** DTO для Product (консистентны с libs/dto) */
-
 export interface ProductDTO {
   id: string;
   name: string;
@@ -7,7 +5,8 @@ export interface ProductDTO {
   inStock: number;
   description?: string | null;
   mainImage?: string | null;
-  categoryId: string;
+  images: string[];
+  categoryId: string | null;
   sku?: string | null;
   brand?: string | null;
   characteristics?: Record<string, unknown> | null;
@@ -21,7 +20,8 @@ export interface ProductCreateDTO {
   inStock?: number;
   description?: string | null;
   mainImage?: string | null;
-  categoryId: string;
+  images?: string[];
+  categoryId?: string | null;
   sku?: string | null;
   brand?: string | null;
   characteristics?: Record<string, unknown> | null;
@@ -33,7 +33,8 @@ export interface ProductUpdateDTO {
   inStock?: number;
   description?: string | null;
   mainImage?: string | null;
-  categoryId?: string;
+  images?: string[];
+  categoryId?: string | null;
   sku?: string | null;
   brand?: string | null;
   characteristics?: Record<string, unknown> | null;

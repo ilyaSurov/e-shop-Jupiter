@@ -14,7 +14,8 @@ export class ProductService {
     inStock: number;
     description: string | null;
     mainImage: string | null;
-    categoryId: string;
+    images: string[];
+    categoryId: string | null;
     sku: string | null;
     brand: string | null;
     characteristics: unknown;
@@ -28,6 +29,7 @@ export class ProductService {
       inStock: row.inStock,
       description: row.description,
       mainImage: row.mainImage,
+      images: row.images,
       categoryId: row.categoryId,
       sku: row.sku,
       brand: row.brand,
@@ -76,7 +78,8 @@ export class ProductService {
         inStock: dto.inStock ?? 0,
         description: dto.description ?? undefined,
         mainImage: dto.mainImage ?? undefined,
-        categoryId: dto.categoryId,
+        images: dto.images ?? [],
+        categoryId: dto.categoryId ?? undefined,
         sku: dto.sku ?? undefined,
         brand: dto.brand ?? undefined,
         characteristics: dto.characteristics as Prisma.InputJsonValue | undefined,
@@ -95,8 +98,9 @@ export class ProductService {
         ...(dto.inStock != null && { inStock: dto.inStock }),
         ...(dto.description !== undefined && { description: dto.description }),
         ...(dto.mainImage !== undefined && { mainImage: dto.mainImage }),
-        ...(dto.categoryId != null && {
-          category: { connect: { id: dto.categoryId } },
+        ...(dto.images !== undefined && { images: dto.images }),
+        ...(dto.categoryId !== undefined && {
+          category: dto.categoryId ? { connect: { id: dto.categoryId } } : { disconnect: true },
         }),
         ...(dto.sku !== undefined && { sku: dto.sku }),
         ...(dto.brand !== undefined && { brand: dto.brand }),

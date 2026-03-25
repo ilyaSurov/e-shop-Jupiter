@@ -12,6 +12,7 @@ export class CategoryService {
     slug: string;
     parentId: string | null;
     description: string | null;
+    image: string | null;
     createdAt: Date;
     updatedAt: Date;
   }) {
@@ -21,12 +22,12 @@ export class CategoryService {
       slug: row.slug,
       parentId: row.parentId,
       description: row.description,
+      image: row.image,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
     };
   }
 
-  /** Список категорий (flat). Для дерева можно расширить. */
   async findAll() {
     const list = await this.prisma.category.findMany({
       orderBy: { slug: 'asc' },
@@ -47,6 +48,7 @@ export class CategoryService {
         slug: dto.slug,
         parentId: dto.parentId ?? undefined,
         description: dto.description ?? undefined,
+        image: dto.image ?? undefined,
       },
     });
     return this.toDTO(category);
@@ -61,6 +63,7 @@ export class CategoryService {
         ...(dto.slug != null && { slug: dto.slug }),
         ...(dto.parentId !== undefined && { parentId: dto.parentId }),
         ...(dto.description !== undefined && { description: dto.description }),
+        ...(dto.image !== undefined && { image: dto.image }),
       },
     });
     return this.toDTO(category);
