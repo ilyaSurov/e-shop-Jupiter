@@ -34,6 +34,7 @@
           <option value="question">Вопрос</option>
           <option value="problem">Проблема</option>
           <option value="suggestion">Предложение</option>
+          <option value="review">Отзыв</option>
         </select>
       </label>
       <label class="text-sm text-jupiter-gray space-y-1">

@@ -11,10 +11,21 @@
 </template>
 
 <script setup lang="ts">
-onMounted(() => {
+onMounted(async () => {
   const auth = useAuth()
   const cart = useCart()
+  const wishlist = useWishlist()
+
   auth.initFromStorage()
   cart.initFromStorage()
+  wishlist.initGuestFromStorage()
+
+  if (auth.isLoggedIn.value) {
+    // Validate the stored token first — clears it if expired/invalid
+    const validUser = await auth.fetchUser()
+    if (validUser) {
+      await wishlist.loadWishlist()
+    }
+  }
 })
 </script>

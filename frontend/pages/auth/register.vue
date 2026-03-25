@@ -42,6 +42,8 @@
 useHead({ title: 'Регистрация — Юпитер' })
 
 const { register } = useAuth()
+const cart = useCart()
+const wishlist = useWishlist()
 const router = useRouter()
 
 const email = ref('')
@@ -54,6 +56,9 @@ async function submit() {
   error.value = ''
   const res = await register(email.value, password.value)
   if (res.ok) {
+    await cart.syncToServer()
+    await cart.loadFromServer()
+    await wishlist.syncGuestToBackend()
     await router.push('/')
   } else {
     error.value = res.error || 'Ошибка регистрации'

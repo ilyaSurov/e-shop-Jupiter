@@ -12,6 +12,9 @@ export interface OrderDTO {
   status: string
   totalAmount: number
   currency: string
+  address?: string | null
+  customerName?: string | null
+  customerPhone?: string | null
   items?: OrderItemDTO[]
   createdAt?: string
   updatedAt?: string
@@ -29,12 +32,20 @@ export function useOrders() {
   async function createOrder(
     userId: string,
     items: { productId: string; quantity: number }[],
-    currency = 'RUB'
+    currency = 'RUB',
+    delivery?: { address: string; customerName: string; customerPhone: string }
   ): Promise<{ ok: boolean; order?: OrderDTO; error?: string }> {
     try {
       const order = await $fetch<OrderDTO>(`${config.apiOrderUrl}/orders`, {
         method: 'POST',
-        body: { userId, items, currency },
+        body: {
+          userId,
+          items,
+          currency,
+          address: delivery?.address,
+          customerName: delivery?.customerName,
+          customerPhone: delivery?.customerPhone,
+        },
         headers: authHeaders(),
       })
       return { ok: true, order }

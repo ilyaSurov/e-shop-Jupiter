@@ -9,7 +9,7 @@
         <p><strong>Email:</strong> shop@example.com</p>
         <p><strong>Телефон:</strong> +7 (8412) 123-45-67</p>
         <p><strong>Адрес:</strong> г. Пенза, ул. Примерная, д. 1, оф. 100</p>
-        <p><strong>Режим работы:</strong> Пн–Пт 9:00–18:00, Сб–Вс 10:00–16:00</p>
+        <p><strong>Режим работы:</strong> Пн–Вс 09:00–20:00</p>
       </div>
     </section>
     <section class="bg-white rounded-lg shadow border border-jupiter-light overflow-hidden">

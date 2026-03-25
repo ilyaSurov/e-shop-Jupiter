@@ -67,9 +67,9 @@
 
     <!-- INFOGRAPHICS -->
     <section class="container mx-auto px-4">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 justify-items-center">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-8 justify-items-center">
         <div class="info-circle">
-          <svg class="w-8 h-8 text-jupiter-orange mb-2" viewBox="0 0 24 24" fill="none">
+          <svg class="w-10 h-10 text-jupiter-orange mb-2" viewBox="0 0 24 24" fill="none">
             <path
               d="M3 7h13l3 5v5a2 2 0 0 1-2 2H8a5 5 0 0 1-5-5V7z"
               stroke="currentColor"
@@ -84,7 +84,7 @@
           <p>Привезём заказ по городу в течение дня.</p>
         </div>
         <div class="info-circle">
-          <svg class="w-8 h-8 text-jupiter-orange mb-2" viewBox="0 0 24 24" fill="none">
+          <svg class="w-10 h-10 text-jupiter-orange mb-2" viewBox="0 0 24 24" fill="none">
             <path
               d="M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4z"
               stroke="currentColor"
@@ -104,7 +104,7 @@
           <p>Работаем только с проверенными производителями.</p>
         </div>
         <div class="info-circle">
-          <svg class="w-8 h-8 text-jupiter-orange mb-2" viewBox="0 0 24 24" fill="none">
+          <svg class="w-10 h-10 text-jupiter-orange mb-2" viewBox="0 0 24 24" fill="none">
             <path
               d="M4 7h16v10H4z"
               stroke="currentColor"
@@ -122,7 +122,7 @@
           <p>Оптовые условия и скидки постоянным клиентам.</p>
         </div>
         <div class="info-circle">
-          <svg class="w-8 h-8 text-jupiter-orange mb-2" viewBox="0 0 24 24" fill="none">
+          <svg class="w-10 h-10 text-jupiter-orange mb-2" viewBox="0 0 24 24" fill="none">
             <path
               d="M5 5h14v14H5z"
               stroke="currentColor"
@@ -139,6 +139,65 @@
           <h3>Поддержка 7 дней</h3>
           <p>Консультируем по подбору и наличию материалов.</p>
         </div>
+        <div class="info-circle">
+          <svg class="w-10 h-10 text-jupiter-orange mb-2" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M3 9h18M9 3v18M3 3h18v18H3z"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M14 7h2M14 12h2M14 17h2"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+          <h3>Широкий ассортимент</h3>
+          <p>Более 5 000 позиций строительных материалов.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORIES NAV -->
+    <section v-if="homeRootCategories.length" class="container mx-auto px-4">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-2xl font-bold text-jupiter-blue">Категории</h2>
+        <NuxtLink
+          to="/catalog"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-jupiter-orange hover:text-amber-600 transition-colors"
+        >
+          Все категории
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+            <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </NuxtLink>
+      </div>
+
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-4">
+        <NuxtLink
+          v-for="cat in homeRootCategories"
+          :key="cat.id"
+          :to="`/catalog?categoryId=${cat.id}`"
+          class="home-cat-card"
+        >
+          <div class="home-cat-card__img">
+            <img
+              v-if="cat.image"
+              :src="homeCatImgSrc(cat.image)"
+              :alt="cat.name"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            <svg v-else class="w-8 h-8 text-jupiter-gray/30" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M3 9h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="8" cy="15" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="home-cat-card__name">{{ cat.name }}</div>
+        </NuxtLink>
       </div>
     </section>
 
@@ -147,77 +206,97 @@
       <div class="container mx-auto px-4">
         <div class="flex items-center justify-between mb-6">
           <h2 class="text-2xl font-bold text-jupiter-blue">Подборки товаров</h2>
-          <div class="inline-flex rounded-lg border border-jupiter-light bg-white overflow-hidden">
-            <button
-              type="button"
-              class="px-4 py-2 text-sm font-medium"
-              :class="activeTab === 'new' ? 'bg-jupiter-orange text-white' : 'text-jupiter-gray hover:bg-jupiter-light/40'"
-              @click="activeTab = 'new'"
-            >
-              Новые
-            </button>
-            <button
-              type="button"
-              class="px-4 py-2 text-sm font-medium border-l border-jupiter-light"
-              :class="activeTab === 'discount' ? 'bg-jupiter-orange text-white' : 'text-jupiter-gray hover:bg-jupiter-light/40'"
-              @click="activeTab = 'discount'"
-            >
-              Со скидками
-            </button>
+          <div class="flex items-center gap-3">
+            <div class="inline-flex rounded-lg border border-jupiter-light bg-white overflow-hidden">
+              <button
+                type="button"
+                class="px-4 py-2 text-sm font-medium"
+                :class="activeTab === 'new' ? 'bg-jupiter-orange text-white' : 'text-jupiter-gray hover:bg-jupiter-light/40'"
+                @click="activeTab = 'new'"
+              >Новые</button>
+              <button
+                type="button"
+                class="px-4 py-2 text-sm font-medium border-l border-jupiter-light"
+                :class="activeTab === 'discount' ? 'bg-jupiter-orange text-white' : 'text-jupiter-gray hover:bg-jupiter-light/40'"
+                @click="activeTab = 'discount'"
+              >Со скидками</button>
+            </div>
+            <!-- Slider nav buttons -->
+            <div class="flex gap-1">
+              <button type="button" class="prod-nav-btn" aria-label="Назад" @click="scrollProducts(-1)">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><path d="M14 6 8 12l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button type="button" class="prod-nav-btn" aria-label="Вперёд" @click="scrollProducts(1)">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><path d="M10 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div v-if="loading" class="text-jupiter-gray">Загрузка товаров...</div>
-        <div v-else-if="(activeTab === 'new' ? newProducts : discountedProducts).length === 0" class="text-jupiter-gray">
+        <div v-if="loading" class="text-jupiter-gray py-6">Загрузка товаров...</div>
+        <div v-else-if="(activeTab === 'new' ? newProducts : discountedProducts).length === 0" class="text-jupiter-gray py-6">
           Товары пока не добавлены. Зайдите позже.
         </div>
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          <ProductCard
+        <div v-else ref="prodSliderRef" class="prod-slider">
+          <div
             v-for="p in activeTab === 'new' ? newProducts : discountedProducts"
             :key="p.id"
-            :product="p"
-            :show-discount-badge="activeTab === 'discount'"
-          />
+            class="prod-slide"
+          >
+            <ProductCard
+              :product="p"
+              :show-discount-badge="activeTab === 'discount'"
+            />
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- BRANDS -->
+    <section class="container mx-auto px-4">
+      <h2 class="text-2xl font-bold text-jupiter-blue mb-6">Проверенные производители</h2>
+      <div class="brands-track-wrapper overflow-hidden relative">
+        <div
+          class="brands-track flex items-center gap-8"
+          :style="{ transform: `translateX(-${brandOffset}px)`, transition: brandTransition }"
+        >
+          <div
+            v-for="(logo, idx) in brandLogos"
+            :key="idx"
+            class="brand-card flex-shrink-0 w-36 h-36 rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center p-4 hover:shadow-md hover:border-jupiter-orange/40 transition-all duration-200"
+          >
+            <img
+              :src="logo"
+              :alt="`Производитель ${(idx % 8) + 1}`"
+              class="max-w-full max-h-full object-contain select-none"
+              draggable="false"
+            />
+          </div>
+        </div>
+        <div class="brands-fade-left pointer-events-none absolute inset-y-0 left-0 w-16 z-10" />
+        <div class="brands-fade-right pointer-events-none absolute inset-y-0 right-0 w-16 z-10" />
+      </div>
+    </section>
+
     <!-- REVIEWS -->
-    <section class="container mx-auto px-4 pb-12">
+    <section v-if="reviews.length" class="container mx-auto px-4 pb-12">
       <h2 class="text-2xl font-bold text-jupiter-blue mb-4">Отзывы клиентов</h2>
-      <div class="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory">
+      <div class="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide">
         <article
           v-for="review in reviews"
           :key="review.id"
-          class="min-w-[260px] max-w-sm bg-white rounded-lg shadow border border-jupiter-light p-4 snap-start flex flex-col justify-between"
+          class="min-w-[280px] max-w-sm bg-white rounded-xl shadow-sm border border-jupiter-light p-5 snap-start flex flex-col gap-3 flex-shrink-0"
         >
-          <div class="mb-3">
-            <p class="font-semibold text-jupiter-blue">{{ review.name }}</p>
-            <p class="text-xs text-jupiter-gray">{{ review.date }}</p>
-          </div>
-          <p class="text-sm text-jupiter-gray mb-3">
-            {{ review.text }}
-          </p>
-          <div class="flex items-center justify-between mt-auto">
-            <div class="flex items-center gap-1">
-              <span
-                v-for="n in 5"
-                :key="n"
-                class="inline-block"
-              >
-                <svg
-                  class="w-4 h-4"
-                  :class="n <= review.rating ? 'text-amber-500' : 'text-jupiter-light'"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M10 1.5 7.6 7H2.5l4.1 3-1.6 5.5L10 12.9l5 2.6-1.6-5.5 4.1-3h-5.1L10 1.5z"
-                  />
-                </svg>
-              </span>
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-jupiter-blue/10 flex items-center justify-center flex-shrink-0">
+              <span class="text-jupiter-blue font-bold text-sm">{{ (review.name || '?')[0].toUpperCase() }}</span>
+            </div>
+            <div>
+              <p class="font-semibold text-jupiter-blue text-sm">{{ review.name || 'Клиент' }}</p>
+              <p class="text-xs text-jupiter-gray/60">{{ review.date }}</p>
             </div>
           </div>
+          <p class="text-sm text-jupiter-gray leading-relaxed">{{ review.text }}</p>
         </article>
       </div>
     </section>
@@ -235,7 +314,17 @@ useHead({
   ],
 })
 
-const { getNewProducts, getDiscountedProducts } = useCatalog()
+const { getNewProducts, getDiscountedProducts, getCategories } = useCatalog()
+
+const runtimeConfig = useRuntimeConfig().public as { apiCatalogUrl: string }
+const CATALOG_BASE = runtimeConfig.apiCatalogUrl.replace(/\/api\/?$/, '')
+function homeCatImgSrc(url: string) {
+  if (!url) return ''
+  return url.startsWith('http') ? url : `${CATALOG_BASE}${url}`
+}
+
+const homeCategories = ref<Awaited<ReturnType<typeof getCategories>>>([])
+const homeRootCategories = computed(() => homeCategories.value.filter((c) => !c.parentId))
 
 const slides = ref([
   {
@@ -281,37 +370,84 @@ const newProducts = ref<Awaited<ReturnType<typeof getNewProducts>>>([])
 const discountedProducts = ref<Awaited<ReturnType<typeof getDiscountedProducts>>>([])
 const loading = ref(true)
 
+// --- PRODUCT SLIDER ---
+const prodSliderRef = ref<HTMLElement | null>(null)
+
+function scrollProducts(dir: 1 | -1) {
+  if (!prodSliderRef.value) return
+  const step = prodSliderRef.value.clientWidth * 0.75
+  prodSliderRef.value.scrollBy({ left: dir * step, behavior: 'smooth' })
+}
+
+// --- REVIEWS from API ---
 interface Review {
-  id: number
-  name: string
+  id: string
+  name?: string | null
   text: string
-  rating: number
   date: string
 }
 
-const reviews = ref<Review[]>([
-  {
-    id: 1,
-    name: 'Алексей, прораб',
-    text: 'Заказываем здесь отделочные материалы для объектов. Удобный каталог, понятные цены и быстрая доставка по городу.',
-    rating: 5,
-    date: '01.03.2026',
-  },
-  {
-    id: 2,
-    name: 'Марина',
-    text: 'Брала материалы для ремонта квартиры. Помогли подобрать всё по списку, заказ привезли точно в оговорённое время.',
-    rating: 4,
-    date: '18.02.2026',
-  },
-  {
-    id: 3,
-    name: 'Игорь',
-    text: 'Отдельный плюс за возможность заказать оптом и в розницу. Удобно, когда нужно добрать пару позиций к основному заказу.',
-    rating: 5,
-    date: '10.02.2026',
-  },
+const reviews = ref<Review[]>([])
+
+async function loadReviews() {
+  try {
+    const config = useRuntimeConfig().public as { apiUserUrl: string }
+    const data = await $fetch<{ id: string; name?: string | null; message: string; createdAt: string }[]>(
+      `${config.apiUserUrl}/feedback/reviews`,
+    )
+    reviews.value = (Array.isArray(data) ? data : []).map((r) => ({
+      id: r.id,
+      name: r.name,
+      text: r.message,
+      date: new Date(r.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+    }))
+  } catch {
+    reviews.value = []
+  }
+}
+
+// --- BRANDS SLIDER ---
+const BRAND_COUNT = 8
+const CARD_WIDTH = 144  // w-36 = 144px
+const CARD_GAP = 32     // gap-8 = 32px
+const CARD_STEP = CARD_WIDTH + CARD_GAP
+
+const brandLogos = ref([
+  ...Array.from({ length: BRAND_COUNT }, (_, i) => `/images/brend-jupiter/${i + 1}.png`),
+  ...Array.from({ length: BRAND_COUNT }, (_, i) => `/images/brend-jupiter/${i + 1}.png`),
+  ...Array.from({ length: BRAND_COUNT }, (_, i) => `/images/brend-jupiter/${i + 1}.png`),
 ])
+
+const brandOffset = ref(BRAND_COUNT * CARD_STEP)
+const brandTransition = ref('transform 0.5s ease')
+let brandTimer: ReturnType<typeof setInterval> | null = null
+
+function stepBrand() {
+  brandOffset.value += CARD_STEP
+  if (brandOffset.value >= BRAND_COUNT * 2 * CARD_STEP) {
+    setTimeout(() => {
+      brandTransition.value = 'none'
+      brandOffset.value = BRAND_COUNT * CARD_STEP
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          brandTransition.value = 'transform 0.5s ease'
+        })
+      })
+    }, 510)
+  }
+}
+
+function startBrandAuto() {
+  if (brandTimer) return
+  brandTimer = setInterval(stepBrand, 2200)
+}
+
+function stopBrandAuto() {
+  if (!brandTimer) return
+  clearInterval(brandTimer)
+  brandTimer = null
+}
+// --- END BRANDS SLIDER ---
 
 function startAuto() {
   if (timer) return
@@ -334,18 +470,22 @@ function resumeAuto() {
 
 onMounted(async () => {
   startAuto()
+  startBrandAuto()
   try {
-    ;[newProducts.value, discountedProducts.value] = await Promise.all([
+    ;[newProducts.value, discountedProducts.value, homeCategories.value] = await Promise.all([
       getNewProducts().catch(() => []),
       getDiscountedProducts().catch(() => []),
+      getCategories().catch(() => []),
     ])
   } finally {
     loading.value = false
   }
+  loadReviews()
 })
 
 onBeforeUnmount(() => {
   stopAuto()
+  stopBrandAuto()
 })
 </script>
 
@@ -431,6 +571,86 @@ onBeforeUnmount(() => {
 .hero-dot.is-active {
   background: #f59e0b;
   transform: scale(1.15);
+}
+
+.brands-fade-left {
+  background: linear-gradient(to right, white 0%, transparent 100%);
+}
+
+.brands-fade-right {
+  background: linear-gradient(to left, white 0%, transparent 100%);
+}
+
+/* --- Category cards on homepage --- */
+.home-cat-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.home-cat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(30, 58, 138, 0.13);
+}
+.home-cat-card__img {
+  aspect-ratio: 1;
+  background: #f1f5f9;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.home-cat-card__name {
+  padding: 8px 8px 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1E3A8A;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* --- Product slider --- */
+.prod-slider {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 8px;
+}
+.prod-slider::-webkit-scrollbar { display: none; }
+
+.prod-slide {
+  flex: 0 0 220px;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 640px) { .prod-slide { flex: 0 0 200px; } }
+@media (min-width: 768px) { .prod-slide { flex: 0 0 210px; } }
+@media (min-width: 1024px) { .prod-slide { flex: 0 0 220px; } }
+
+.prod-nav-btn {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  border: 1.5px solid #e2e8f0;
+  background: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; color: #64748b;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.prod-nav-btn:hover {
+  border-color: #f97316; color: #f97316; background: #fff7ed;
 }
 
 .info-circle {

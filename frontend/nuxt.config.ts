@@ -6,9 +6,9 @@ export default defineNuxtConfig({
   ssr: true,
   runtimeConfig: {
     public: {
-      apiUserUrl: 'http://localhost:3001/api',
-      apiCatalogUrl: 'http://localhost:3002/api',
-      apiOrderUrl: 'http://localhost:3003/api',
+      apiUserUrl: 'http://26.84.166.84:3001/api',
+      apiCatalogUrl: 'http://26.84.166.84:3002/api',
+      apiOrderUrl: 'http://26.84.166.84:3003/api',
     },
   },
   app: {

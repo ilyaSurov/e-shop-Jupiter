@@ -42,8 +42,9 @@
 <script setup lang="ts">
 useHead({ title: 'Вход — Юпитер' })
 
-const { login, syncToServer } = useAuth()
+const { login } = useAuth()
 const cart = useCart()
+const wishlist = useWishlist()
 const router = useRouter()
 
 const email = ref('')
@@ -58,6 +59,7 @@ async function submit() {
   if (res.ok) {
     await cart.syncToServer()
     await cart.loadFromServer()
+    await wishlist.syncGuestToBackend()
     await router.push('/')
   } else {
     error.value = res.error || 'Ошибка входа'

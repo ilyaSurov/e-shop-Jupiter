@@ -2,6 +2,8 @@ export interface User {
   id: string
   email: string
   role: string
+  fullName?: string | null
+  phone?: string | null
   createdAt?: string
 }
 
@@ -122,6 +124,22 @@ export function useAuth() {
     }
   }
 
+  async function updateProfile(data: { fullName?: string; phone?: string }): Promise<{ ok: boolean; error?: string }> {
+    const token = accessToken.value || getStoredAccess()
+    if (!token) return { ok: false, error: 'Не авторизован' }
+    try {
+      const u = await $fetch<User>(`${config.apiUserUrl}/users/me`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` },
+        body: data,
+      })
+      setUser(u)
+      return { ok: true }
+    } catch (e: any) {
+      return { ok: false, error: e?.data?.message || e?.message || 'Ошибка сохранения' }
+    }
+  }
+
   function logout() {
     clearTokens()
   }
@@ -149,5 +167,6 @@ export function useAuth() {
     initFromStorage,
     getStoredAccess,
     clearTokens,
+    updateProfile,
   }
 }

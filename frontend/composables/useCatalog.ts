@@ -5,6 +5,7 @@ export interface Product {
   inStock: number
   description?: string | null
   mainImage?: string | null
+  images?: string[]
   categoryId: string
   sku?: string | null
   brand?: string | null
@@ -19,6 +20,7 @@ export interface Category {
   slug: string
   parentId?: string | null
   description?: string | null
+  image?: string | null
 }
 
 export interface ProductsQuery {
